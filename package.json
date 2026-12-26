@@ -1,0 +1,73 @@
+{
+  "name": "filezyro-frontend",
+  "version": "1.1.0",
+  "private": true,
+  "description": "FileZyro frontend (Angular, prerendered static site)",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "ng": "ng",
+    "dev": "ng serve --port 4200 --proxy-config proxy.conf.json",
+    "start": "ng serve --port 4200 --proxy-config proxy.conf.json",
+    "build:shared": "tsc -p src/shared-lib/tsconfig.json",
+    "build": "pnpm build:shared && node scripts/generate-seo-files.mjs && ng build && node scripts/write-web-runtime-config.mjs",
+    "package:web": "node scripts/package-web.mjs",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "test": "pnpm test:shared && ng test --watch=false",
+    "test:shared": "pnpm build:shared && node --test .shared-build/processing-core/*.test.js",
+    "test:e2e": "playwright test",
+    "serve": "node scripts/serve-static.mjs"
+  },
+  "dependencies": {
+    "@angular/cdk": "^21.2.0",
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
+    "@angular/platform-server": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "@angular/ssr": "^21.2.33",
+    "@lucide/angular": "^1.91.0",
+    "express": "^5.1.0",
+    "jszip": "^3.10.1",
+    "mammoth": "^1.13.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "qrcode": "^1.5.4",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.33",
+    "@angular/cli": "^21.2.33",
+    "@angular/compiler-cli": "^21.2.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/express": "^5.0.1",
+    "@types/node": "^20.17.19",
+    "@types/qrcode": "^1.5.6",
+    "jsdom": "^28.0.0",
+    "postcss": "^8.5.3",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.2",
+    "vitest": "^4.0.8",
+    "@playwright/test": "^1.52.0",
+    "sharp": "^0.35.6"
+  },
+  "pnpm": {
+    "supportedArchitectures": {
+      "os": [
+        "linux",
+        "win32"
+      ],
+      "cpu": [
+        "x64"
+      ]
+    }
+  }
+}

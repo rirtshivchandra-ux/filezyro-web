@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": [
+      "node"
+    ],
+    "outDir": "../../.shared-build",
+    "rootDir": ".",
+    "paths": {
+      "@filesetu/shared-types": [
+        "./shared-types/index.ts"
+      ],
+      "@filesetu/processing-core": [
+        "./processing-core/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts"
+  ]
+}
