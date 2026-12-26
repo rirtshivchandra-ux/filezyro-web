@@ -12,3 +12,4 @@ deploy/
 out-tsc/
 .DS_Store
 Thumbs.db
+.wrangler/
