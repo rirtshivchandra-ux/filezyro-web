@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // The API is a separate project. Tests for server-assisted tools (image/passport/signature) need it running on
-// http://127.0.0.1:3001 (start it from filezyro-backend with `pnpm start`). Browser-only tools work without it.
+// http://127.0.0.1:3001 (start it from filezyro-api with `pnpm start`). Browser-only tools work without it.
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 60_000,
