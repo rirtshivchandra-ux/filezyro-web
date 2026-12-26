@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "filezyro-web",
+  "compatibility_date": "2026-12-17",
+  "observability": { "enabled": true },
+  // Static prerendered site: every route is a folder with index.html. Unknown paths get a real 404 (404.html).
+  "assets": {
+    "directory": "dist/web/browser",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash"
+  }
+}
