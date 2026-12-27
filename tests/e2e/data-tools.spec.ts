@@ -307,3 +307,94 @@ test.describe('Excel to JSON to Excel round trip', () => {
     expect(JSON.parse(readFileSync(file.path, 'utf8'))).toEqual(source);
   });
 });
+
+test.describe('JSON Formatter & String Converter', () => {
+  const input = (page: Page) => page.locator('textarea[aria-label="JSON input"], textarea[aria-label="String input"]');
+  const output = (page: Page) => page.locator('textarea[aria-label="Formatted JSON"], textarea[aria-label="Minified JSON"], textarea[aria-label="Escaped string"], textarea[aria-label="JSON"]');
+  // Prerendered pages are inert until hydration, so retry the fill until the result editor reacts.
+  const fillInput = async (page: Page, text: string) => {
+    await expect(async () => {
+      await input(page).fill(text);
+      await expect(page.getByTestId('result-info').or(page.getByTestId('json-error'))).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
+  };
+
+  test('formats, minifies and sorts keys', async ({ page }) => {
+    await open(page, '/json-formatter');
+    await fillInput(page, '{"b":1,"a":{"d":[1,2],"c":"x"}}');
+    await expect(output(page)).toHaveValue('{\n  "b": 1,\n  "a": {\n    "d": [\n      1,\n      2\n    ],\n    "c": "x"\n  }\n}');
+
+    await page.getByLabel('Sort keys A–Z').check();
+    await page.getByLabel('Indent').selectOption('tab');
+    await expect(output(page)).toHaveValue('{\n\t"a": {\n\t\t"c": "x",\n\t\t"d": [\n\t\t\t1,\n\t\t\t2\n\t\t]\n\t},\n\t"b": 1\n}');
+
+    await page.getByTestId('mode-minify').click();
+    await expect(output(page)).toHaveValue('{"a":{"c":"x","d":[1,2]},"b":1}');
+  });
+
+  test('shows the line and column for invalid JSON and recovers', async ({ page }) => {
+    await open(page, '/json-formatter');
+    await fillInput(page, '{\n  "a": 1,\n}');
+    await expect(page.getByTestId('json-error')).toContainText(/line 3/i);
+    await expect(page.getByTestId('download')).toBeDisabled();
+    await fillInput(page, '{"a": 1}');
+    await expect(page.getByTestId('json-error')).toHaveCount(0);
+    await expect(page.getByTestId('download')).toBeEnabled();
+  });
+
+  test('JSON → String escapes quotes and String → JSON returns the original', async ({ page }) => {
+    await open(page, '/json-formatter');
+    await page.getByTestId('mode-stringify').click();
+    await fillInput(page, '{ "name": "A \\"quoted\\" word", "n": [1, 2] }');
+    await expect(output(page)).toHaveValue('"{\\"name\\":\\"A \\\\\\"quoted\\\\\\" word\\",\\"n\\":[1,2]}"');
+
+    await page.getByLabel('Keep the surrounding quotes').uncheck();
+    await expect(output(page)).toHaveValue('{\\"name\\":\\"A \\\\\\"quoted\\\\\\" word\\",\\"n\\":[1,2]}');
+    await page.getByLabel('Keep the surrounding quotes').check();
+
+    // chain: use the escaped string as the input of String → JSON
+    await page.getByTestId('use-as-input').click();
+    await page.getByTestId('mode-parse').click();
+    await expect(output(page)).toHaveValue('{\n  "name": "A \\"quoted\\" word",\n  "n": [\n    1,\n    2\n  ]\n}');
+    await expect(page.getByTestId('result-info')).toContainText('Unescaped 1 level');
+  });
+
+  test('String → JSON accepts escaped text without outer quotes and explains non-JSON strings', async ({ page }) => {
+    await open(page, '/json-formatter');
+    await page.getByTestId('mode-parse').click();
+    await fillInput(page, '{\\"a\\":\\"x\\\\ny\\"}');
+    await expect(output(page)).toHaveValue('{\n  "a": "x\\ny"\n}');
+    await fillInput(page, '"just words"');
+    await expect(page.getByTestId('json-error')).toContainText(/not valid JSON/i);
+  });
+
+  test('warns when a number is too large for JavaScript', async ({ page }) => {
+    await open(page, '/json-formatter');
+    await fillInput(page, '{"id": 12345678901234567890}');
+    await expect(page.getByTestId('result-warning')).toContainText(/rounded/i);
+  });
+
+  test('sample button and download work in every mode', async ({ page }) => {
+    await open(page, '/json-formatter');
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Sample' }).click();
+      await expect(output(page)).not.toHaveValue('', { timeout: 1000 });
+    }).toPass({ timeout: 15000 });
+    const fmt = await downloadText(page, 'download');
+    expect(fmt.name).toBe('data-formatted.json');
+    expect(JSON.parse(readFileSync(fmt.path, 'utf8')).name).toBe('Asha Verma');
+
+    await page.getByTestId('mode-parse').click();
+    await page.getByRole('button', { name: 'Sample' }).click();
+    await expect(page.getByTestId('result-info')).toContainText('Unescaped 1 level');
+    const parsed = await downloadText(page, 'download');
+    expect(parsed.name).toBe('data-parsed.json');
+    expect(JSON.parse(readFileSync(parsed.path, 'utf8')).skills).toEqual(['Angular', 'Node']);
+
+    await page.getByTestId('mode-stringify').click();
+    await page.getByRole('button', { name: 'Sample' }).click();
+    const str = await downloadText(page, 'download');
+    expect(str.name).toBe('data-string.txt');
+    expect(JSON.parse(JSON.parse(readFileSync(str.path, 'utf8'))).name).toBe('Asha Verma');
+  });
+});

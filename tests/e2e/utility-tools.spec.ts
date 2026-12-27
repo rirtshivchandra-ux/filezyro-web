@@ -165,13 +165,11 @@ test.describe('directory, SEO and routing', () => {
   test('homepage lists the new tools, categories and Recently Added', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: 'Recently Added' })).toBeVisible();
-    await page.locator('#main-content').getByRole('button', { name: 'Calculators' }).click();
-    await expect(page.getByRole('heading', { name: 'Recently Added' })).toBeHidden();
     for (const name of ['Age Calculator', 'Percentage Calculator', 'Unit Converter', 'Date Difference Calculator', 'Time Calculator']) {
       await expect(page.getByRole('link', { name: new RegExp(name) })).toBeVisible();
     }
-    await page.locator('#main-content').getByRole('button', { name: 'All Tools' }).click();
     await page.getByLabel('Filter FileZyro tools').fill('qr');
+    await expect(page.getByRole('heading', { name: 'Recently Added' })).toBeHidden();
     await expect(page.getByRole('link', { name: /QR Code Generator/ })).toBeVisible();
   });
 
@@ -192,7 +190,7 @@ test.describe('directory, SEO and routing', () => {
 
 test.describe('mobile layout (375 px wide)', () => {
   test.use({ viewport: { width: 375, height: 800 } });
-  const routes = ['qr-code-generator', 'word-counter', 'age-calculator', 'percentage-calculator', 'unit-converter', 'date-difference-calculator', 'time-calculator', 'text-case-converter', 'password-generator', 'color-picker', 'gst-calculator', 'emi-calculator', 'salary-calculator', 'discount-calculator', 'currency-converter', 'typing-speed-test', 'resume-builder', 'invoice-generator', 'signature-maker', 'add-page-numbers-to-pdf', 'image-watermark', 'csv-to-json', 'word-to-pdf', 'json-to-excel', 'excel-to-json', 'json-to-table'];
+  const routes = ['qr-code-generator', 'word-counter', 'age-calculator', 'percentage-calculator', 'unit-converter', 'date-difference-calculator', 'time-calculator', 'text-case-converter', 'password-generator', 'color-picker', 'gst-calculator', 'emi-calculator', 'salary-calculator', 'discount-calculator', 'currency-converter', 'typing-speed-test', 'resume-builder', 'invoice-generator', 'signature-maker', 'add-page-numbers-to-pdf', 'image-watermark', 'csv-to-json', 'word-to-pdf', 'json-to-excel', 'excel-to-json', 'json-to-table', 'json-formatter'];
   for (const route of routes) {
     test(`/${route} has no horizontal overflow`, async ({ page }) => {
       await page.goto(`/${route}`, { waitUntil: 'networkidle' });

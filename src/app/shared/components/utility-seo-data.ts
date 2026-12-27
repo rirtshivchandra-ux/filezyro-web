@@ -122,4 +122,45 @@ export const DATA_SEO_PAGES: Record<string, SeoContentPage> = {
       { label: 'CSV to JSON converter', path: '/csv-to-json' },
     ],
   },
+  '/json-formatter': {
+    heading: 'Format JSON, convert JSON to a string and parse a string back to JSON',
+    intro:
+      'One page for the everyday JSON jobs. Beautify or minify JSON, check that it is valid, turn it into an escaped string you can paste into code or a config value, or take an escaped string and get readable JSON back.',
+    steps: [
+      'Pick what you need: Format, Minify, JSON → String or String → JSON.',
+      'Paste your text, drop a .json file or load the sample. The result updates as you type and errors show the line and column.',
+      'Copy the result, download it, or use it as the next input, for example to stringify and then parse again.',
+    ],
+    formats:
+      'Format uses 2 spaces, 4 spaces or tabs and can sort keys alphabetically. Minify removes all whitespace. JSON → String is the same as JSON.stringify applied to your JSON text: quotes and backslashes are escaped and the result can keep or drop its surrounding quotes. String → JSON reverses that, including text that was escaped twice or whose outer quotes are missing. Input up to 10 MB.',
+    formatsHeading: 'What each mode does',
+    useCases:
+      'Read a minified API response, put a JSON payload inside another JSON field or a code string, read the escaped JSON stored in a log line or database column, or clean up a config file before committing it.',
+    privacy:
+      'Everything runs in your browser and your text is never uploaded. JavaScript rounds whole numbers above 9,007,199,254,740,991, so the page warns you when your JSON contains one. Keep such values as strings if they must stay exact.',
+    privacyHeading: 'Privacy and accuracy',
+    faqs: [
+      {
+        question: 'What is the difference between JSON stringify and JSON parse?',
+        answer:
+          'Stringify turns JSON into text, escaping quotes and backslashes so it fits inside a string, for example {"a":1} becomes "{\\"a\\":1}". Parse does the opposite and turns that escaped text back into JSON you can read.',
+      },
+      {
+        question: 'My JSON string has no outer quotes. Will it still parse?',
+        answer:
+          'Yes. If the text only becomes valid when wrapped in quotes, such as {\\"a\\":1}, it is read as the inside of a string and unescaped. Text that was escaped several times is unwrapped one level at a time.',
+      },
+      {
+        question: 'Why does the page say a number was rounded?',
+        answer:
+          'JSON allows any size of integer but JavaScript keeps numbers as 64-bit floating point, so whole numbers above 9,007,199,254,740,991 lose their last digits. Store IDs of that size as strings.',
+      },
+    ],
+    related: [
+      { label: 'JSON to Table viewer', path: '/json-to-table' },
+      { label: 'JSON to Excel converter', path: '/json-to-excel' },
+      { label: 'Excel to JSON converter', path: '/excel-to-json' },
+      { label: 'CSV to JSON converter', path: '/csv-to-json' },
+    ],
+  },
 };

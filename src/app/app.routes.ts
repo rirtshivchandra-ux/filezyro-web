@@ -245,6 +245,11 @@ export const routes: Routes = [
       import('./features/utility-tools/excel-to-json.component').then((m) => m.ExcelToJsonComponent),
   },
   {
+    path: 'json-formatter',
+    loadComponent: () =>
+      import('./features/utility-tools/json-formatter.component').then((m) => m.JsonFormatterComponent),
+  },
+  {
     path: 'json-to-table',
     loadComponent: () =>
       import('./features/utility-tools/json-to-table.component').then((m) => m.JsonToTableComponent),

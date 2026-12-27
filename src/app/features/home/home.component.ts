@@ -140,10 +140,10 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
           <div class="space-y-4 lg:col-span-7">
             <div class="home-stagger">
               <h1 class="text-2xl font-semibold text-[var(--fs-text)] sm:text-[30px] leading-tight">
-                Free Online Image &amp; PDF Tools
+                Free Online Image, PDF &amp; Excel Tools
               </h1>
               <p class="mt-1.5 max-w-2xl text-[14px] text-[var(--fs-text-muted)]">
-                Resize, compress to exact KB, convert formats, and organize PDFs. Browser-first processing with zero permanent storage.
+                Resize and compress images to exact KB, merge and organize PDFs, and convert Excel to JSON or JSON to Excel. Browser-first processing with zero permanent storage.
               </p>
             </div>
 
@@ -166,15 +166,6 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
               </a>
             </div>
 
-            <!-- Frequent Shortcuts -->
-            <div class="home-stagger flex flex-wrap items-center gap-2 text-[12.5px]">
-              <span class="font-medium text-[var(--fs-text-subtle)]">Frequent:</span>
-              <a routerLink="/image-resizer" class="rounded-[7px] border border-[var(--fs-border)] bg-[var(--fs-bg)] px-2.5 py-1 font-medium text-[var(--fs-text-muted)] hover:border-[var(--fs-primary-border)] hover:text-[var(--fs-primary)] transition-colors">Image Resizer</a>
-              <a routerLink="/compress-image-to-50kb" class="rounded-[7px] border border-[var(--fs-border)] bg-[var(--fs-bg)] px-2.5 py-1 font-medium text-[var(--fs-text-muted)] hover:border-[var(--fs-primary-border)] hover:text-[var(--fs-primary)] transition-colors">Compress 50 KB</a>
-              <a routerLink="/merge-pdf" class="rounded-[7px] border border-[var(--fs-border)] bg-[var(--fs-bg)] px-2.5 py-1 font-medium text-[var(--fs-text-muted)] hover:border-[var(--fs-primary-border)] hover:text-[var(--fs-primary)] transition-colors">Merge PDF</a>
-              <a routerLink="/split-pdf" class="rounded-[7px] border border-[var(--fs-border)] bg-[var(--fs-bg)] px-2.5 py-1 font-medium text-[var(--fs-text-muted)] hover:border-[var(--fs-primary-border)] hover:text-[var(--fs-primary)] transition-colors">Organize PDF</a>
-              <a routerLink="/passport-photo-maker" class="rounded-[7px] border border-[var(--fs-border)] bg-[var(--fs-bg)] px-2.5 py-1 font-medium text-[var(--fs-text-muted)] hover:border-[var(--fs-primary-border)] hover:text-[var(--fs-primary)] transition-colors">Passport Photo</a>
-            </div>
           </div>
 
           <!-- Right: Interactive Animated Dropzone -->
@@ -217,72 +208,47 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
 
     <!-- Main Tool Directory -->
     <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-      <!-- Category Segmented Tabs -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex flex-wrap items-center gap-1 rounded-[10px] border border-[var(--fs-border)] bg-[var(--fs-surface-subtle)] p-1">
-          @for (tab of categoryTabs; track tab.key) {
-            <button
-              type="button"
-              (click)="activeCategory.set(tab.key)"
-              class="rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium transition-all duration-150"
-              [style.background-color]="activeCategory() === tab.key ? 'var(--fs-surface)' : 'transparent'"
-              [style.color]="activeCategory() === tab.key ? 'var(--fs-text)' : 'var(--fs-text-muted)'"
-              [class.shadow-sm]="activeCategory() === tab.key"
-            >
-              {{ tab.label }}
-            </button>
-          }
-        </div>
-        <span class="text-[12px] text-[var(--fs-text-subtle)] tabular-nums">
+      @if (searchQuery().trim()) {
+        <p class="text-[12px] text-[var(--fs-text-subtle)] tabular-nums" aria-live="polite">
           Showing {{ visibleTools().length }} of {{ allToolsCount }} tools
-        </span>
-      </div>
+        </p>
+      }
 
-      <!-- Frequently Used Modern Cards (4x2) -->
-      @if (activeCategory() === 'all' && !searchQuery().trim()) {
-        <div>
-          <div class="mb-3.5 flex items-center justify-between">
-            <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[var(--fs-text-subtle)]">
-              Frequently Used
-            </h2>
-          </div>
-          <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            @for (tool of popularTools; track tool.id) {
-              <a
-                [routerLink]="tool.route"
-                class="home-tool-card group fs-panel fs-card-lift flex flex-col justify-between p-4"
-              >
-                <div>
-                  <div class="mb-3 flex items-center justify-between">
-                    <span
-                      class="flex h-9 w-9 items-center justify-center rounded-[9px] transition-transform duration-200 group-hover:scale-105"
-                      [class]="categoryIconClass(tool.category)"
-                    >
-                      <ng-container *ngTemplateOutlet="toolIconTpl; context: { icon: tool.icon }" />
-                    </span>
-                    <span class="fs-tag capitalize">
-                      {{ tool.processingLocation }}
-                    </span>
-                  </div>
-                  <h3 class="text-[14px] font-semibold text-[var(--fs-text)] group-hover:text-[var(--fs-primary)] transition-colors">
-                    {{ tool.name }}
-                  </h3>
-                  <p class="mt-1 text-[12px] leading-relaxed text-[var(--fs-text-muted)]">
-                    {{ tool.shortDescription }}
-                  </p>
+      <!-- Focus areas: Image, PDF, Excel & Data -->
+      @if (!searchQuery().trim()) {
+        <section class="mb-7" aria-label="Main tool areas">
+          <div class="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+            @for (area of focusAreas; track area.title) {
+              <div class="fs-panel flex flex-col p-4">
+                <div class="mb-2.5 flex items-center gap-2.5">
+                  <span class="flex h-9 w-9 items-center justify-center rounded-[9px]" [class]="area.iconClass">
+                    @switch (area.icon) {
+                      @case ('image') { <svg lucideImage [size]="17"></svg> }
+                      @case ('pdf') { <svg lucideFiles [size]="17"></svg> }
+                      @default { <svg lucideFileSpreadsheet [size]="17"></svg> }
+                    }
+                  </span>
+                  <h2 class="text-[15px] font-semibold text-[var(--fs-text)]">{{ area.title }}</h2>
                 </div>
-                <span class="mt-3.5 inline-flex items-center gap-1 text-[12px] font-medium text-[var(--fs-primary)]">
-                  <span>Open tool</span>
-                  <svg lucideArrowRight [size]="13" class="transition-transform duration-150 group-hover:translate-x-1"></svg>
-                </span>
-              </a>
+                <p class="mb-3 text-[12.5px] leading-relaxed text-[var(--fs-text-muted)]">{{ area.blurb }}</p>
+                <ul class="mb-3 space-y-1.5">
+                  @for (t of area.tools; track t.route) {
+                    <li>
+                      <a [routerLink]="t.route" class="flex items-center justify-between rounded-[8px] border border-[var(--fs-border)] bg-[var(--fs-bg)] px-3 py-1.5 text-[13px] font-medium text-[var(--fs-text)] transition-colors hover:border-[var(--fs-primary-border)] hover:text-[var(--fs-primary)]">
+                        <span>{{ t.label }}</span><span aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  }
+                </ul>
+                <a [routerLink]="area.route" class="mt-auto text-[12.5px] font-semibold text-[var(--fs-primary)] hover:underline">{{ area.cta }} →</a>
+              </div>
             }
           </div>
-        </div>
+        </section>
       }
 
       <!-- Recently Added -->
-      @if (activeCategory() === 'all' && !searchQuery().trim() && recentTools.length) {
+      @if (!searchQuery().trim() && recentTools.length) {
         <div>
           <div class="mb-3.5 flex items-center justify-between">
             <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[var(--fs-text-subtle)]">
@@ -312,7 +278,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
       }
 
       <!-- Categorized Directory Lists -->
-      @if (searchQuery().trim() || activeCategory() !== 'all') {
+      @if (searchQuery().trim()) {
         <div class="fs-panel overflow-hidden divide-y divide-[var(--fs-border)] animate-fs-pop">
           @for (tool of visibleTools(); track tool.id) {
             <a
@@ -493,21 +459,66 @@ export class HomeComponent implements OnInit {
   readonly allToolsCount = TOOL_CATALOG.length;
   readonly heroDragOver = signal<boolean>(false);
   readonly searchQuery = signal<string>('');
-  readonly activeCategory = signal<'all' | ToolCategory>('all');
   readonly openFaq = signal<number | null>(0);
 
-  readonly popularTools: ToolDefinition[] = TOOL_CATALOG.filter((t) => t.popular).slice(0, 8);
+  /** The three areas we want visitors to find first. */
+  readonly focusAreas: Array<{
+    title: string;
+    icon: 'image' | 'pdf' | 'excel';
+    iconClass: string;
+    blurb: string;
+    route: string;
+    cta: string;
+    tools: Array<{ label: string; route: string }>;
+  }> = [
+    {
+      title: 'Image tools',
+      icon: 'image',
+      iconClass: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300',
+      blurb: 'Resize by pixels, cm or inches, compress to an exact KB, and convert JPEG, PNG, WebP and AVIF.',
+      route: '/image-resizer',
+      cta: 'Open Image Resizer',
+      tools: [
+        { label: 'Image Resizer', route: '/image-resizer' },
+        { label: 'Smart Image Compressor', route: '/image-compressor' },
+        { label: 'Convert Image Format', route: '/convert-image' },
+        { label: 'Passport Photo Maker', route: '/passport-photo-maker' },
+      ],
+    },
+    {
+      title: 'PDF tools',
+      icon: 'pdf',
+      iconClass: 'bg-violet-500/10 text-violet-600 dark:text-violet-300',
+      blurb: 'Merge, split and reorder pages, turn images into a PDF, and number your pages.',
+      route: '/merge-pdf',
+      cta: 'Open Merge PDF',
+      tools: [
+        { label: 'Merge PDF', route: '/merge-pdf' },
+        { label: 'Split & Organize PDF', route: '/split-pdf' },
+        { label: 'Images to PDF', route: '/jpg-to-pdf' },
+        { label: 'PDF to JPG', route: '/pdf-to-jpg' },
+      ],
+    },
+    {
+      title: 'Excel & data tools',
+      icon: 'excel',
+      iconClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300',
+      blurb: 'Convert Excel and CSV to JSON, JSON to Excel, and explore JSON as a searchable table. Runs in your browser.',
+      route: '/excel-to-json',
+      cta: 'Open Excel to JSON',
+      tools: [
+        { label: 'Excel to JSON', route: '/excel-to-json' },
+        { label: 'JSON to Excel', route: '/json-to-excel' },
+        { label: 'JSON to Table viewer', route: '/json-to-table' },
+        { label: 'JSON Formatter & String', route: '/json-formatter' },
+        { label: 'CSV to JSON', route: '/csv-to-json' },
+      ],
+    },
+  ];
+
   readonly recentTools: ToolDefinition[] = TOOL_CATALOG.filter((t) => t.addedOn)
     .sort((a, b) => (b.addedOn ?? '').localeCompare(a.addedOn ?? ''))
     .slice(0, 6);
-
-  readonly categoryTabs: Array<{ key: 'all' | ToolCategory; label: string }> = [
-    { key: 'all', label: 'All Tools' },
-    ...CATEGORY_META.filter((c) => TOOL_CATALOG.some((t) => t.category === c.key)).map((c) => ({
-      key: c.key,
-      label: c.tab,
-    })),
-  ];
 
   readonly categorySections: Array<{
     category: ToolCategory;
@@ -520,10 +531,8 @@ export class HomeComponent implements OnInit {
   }));
 
   readonly visibleTools = computed<ToolDefinition[]>(() => {
-    const cat = this.activeCategory();
     const q = this.searchQuery().trim().toLowerCase();
     return TOOL_CATALOG.filter((t) => {
-      if (cat !== 'all' && t.category !== cat) return false;
       if (!q) return true;
       return (
         t.name.toLowerCase().includes(q) ||
@@ -554,11 +563,11 @@ export class HomeComponent implements OnInit {
 
   ngOnInit(): void {
     this.seo.updatePageMeta({
-      title: 'Free Online Image & PDF Tools | FileZyro',
+      title: 'Free Online Image, PDF & Excel Tools | FileZyro',
       description:
-        'Resize images, compress to 20 KB or more, convert PNG to JPG, and merge PDFs with free online tools.',
+        'Resize and compress images to an exact KB, merge and organize PDFs, and convert Excel to JSON or JSON to Excel with free online tools that run in your browser.',
       path: '/',
-      keywords: ['image resizer', 'compress image to 50kb', 'merge pdf', 'passport photo maker'],
+      keywords: ['image resizer', 'compress image to 50kb', 'merge pdf', 'excel to json', 'json to excel', 'passport photo maker'],
     });
   }
 

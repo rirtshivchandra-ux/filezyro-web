@@ -465,4 +465,22 @@ export const UTILITY_TOOLS: ToolDefinition[] = [
     acceptedMimeTypes: [],
     supportsBatch: false,
   },
+  {
+    id: 'json-formatter',
+    slug: 'json-formatter',
+    route: '/json-formatter',
+    name: "JSON Formatter & String Converter",
+    shortDescription: "Format, minify and validate JSON. Convert JSON to an escaped string and parse a JSON string back to JSON.",
+    category: 'developer',
+    icon: 'braces',
+    processingLocation: 'browser',
+    popular: true,
+    addedOn: '2026-12-27',
+    seoTitle: "JSON Formatter, Stringify & Parse String to JSON | FileZyro",
+    seoDescription:
+      "Beautify, minify and validate JSON, turn JSON into an escaped string (stringify) and parse a JSON string back to JSON. Runs in your browser; nothing is uploaded.",
+    keywords: ["json formatter","json beautifier","json stringify","json parse string","string to json","json to string","json minify","json validator"],
+    acceptedMimeTypes: [],
+    supportsBatch: false,
+  },
 ];

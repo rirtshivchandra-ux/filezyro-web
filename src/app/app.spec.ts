@@ -24,6 +24,6 @@ describe('App', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Free Online Image & PDF Tools');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Free Online Image, PDF & Excel Tools');
   });
 });
