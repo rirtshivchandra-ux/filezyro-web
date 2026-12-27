@@ -374,6 +374,91 @@ test.describe('JSON Formatter & String Converter', () => {
     await expect(page.getByTestId('result-warning')).toContainText(/rounded/i);
   });
 
+const NESTED = JSON.stringify({ company: { name: 'TechNova', office: { city: 'Pune', geo: { lat: 12.9, lng: 77.6 } }, teams: [{ id: 1, tags: ['a', 'b'] }, { id: 2, tags: [] }] }, active: true, owner: null });
+
+  test('collapsible tree: open and close one object at a time, expand all, collapse all', async ({ page }) => {
+    await open(page, '/json-formatter');
+    await page.getByTestId('mode-parse').click();
+    await fillInput(page, JSON.stringify(NESTED));
+    await expect(page.getByTestId('view-tree')).toBeEnabled();
+    await page.getByTestId('view-tree').click();
+
+    const rows = page.locator('.jt-row');
+    // default: two levels open, deeper objects closed
+    await expect(rows.filter({ hasText: '"company"' })).toBeVisible();
+    await expect(rows.filter({ hasText: '"office"' })).toContainText('{ … }');
+    await expect(rows.filter({ hasText: '"city"' })).toHaveCount(0);
+
+    // open one object
+    await page.getByRole('button', { name: 'Expand office' }).click();
+    await expect(rows.filter({ hasText: '"city": "Pune"' })).toBeVisible();
+    await expect(rows.filter({ hasText: '"geo"' })).toContainText('{ … }');
+    // close it again
+    await page.getByRole('button', { name: 'Collapse office' }).click();
+    await expect(rows.filter({ hasText: '"city"' })).toHaveCount(0);
+
+    await page.getByTestId('tree-expand-all').click();
+    await expect(rows.filter({ hasText: '"lat": 12.9' })).toBeVisible();
+    await expect(rows.filter({ hasText: '"tags"' })).toHaveCount(2);
+    await expect(rows.filter({ hasText: '[]' })).toHaveCount(1); // the empty tags array has nothing to expand
+
+    await page.getByTestId('tree-collapse-all').click();
+    await expect(rows.filter({ hasText: '"company"' })).toContainText('{ … }');
+    await expect(rows.filter({ hasText: '"name"' })).toHaveCount(0);
+    await expect(rows.filter({ hasText: '"active": true' })).toBeVisible();
+
+    // back to text
+    await page.getByTestId('view-text').click();
+    await expect(output(page)).toHaveValue(/"company": \{/);
+  });
+
+  test('tree view is available for Format and unavailable for JSON → String', async ({ page }) => {
+    await open(page, '/json-formatter');
+    await fillInput(page, NESTED);
+    await page.getByTestId('view-tree').click();
+    await expect(page.locator('.jt-row').first()).toBeVisible();
+    await page.getByTestId('mode-stringify').click();
+    await expect(page.getByTestId('view-tree')).toBeDisabled();
+    await expect(output(page)).toBeVisible(); // falls back to the text view
+    await page.getByTestId('mode-minify').click();
+    await expect(page.locator('.jt-row').first()).toBeVisible(); // choice is remembered
+  });
+
+  test('tree stays fast on a large document', async ({ page }) => {
+    await open(page, '/json-formatter');
+    const big = JSON.stringify({ items: Array.from({ length: 20000 }, (_, i) => ({ id: i, name: 'item ' + i, tags: ['x'] })) });
+    await fillInput(page, big);
+    await page.getByTestId('view-tree').click();
+    await page.getByTestId('tree-expand-all').click();
+    await expect(page.getByTestId('tree-count')).toContainText(/\d/);
+    // only the visible rows are in the DOM
+    expect(await page.locator('.jt-row').count()).toBeLessThan(120);
+    await page.locator('[role="tree"]').evaluate((el) => { el.scrollTop = 22 * 50000; });
+    await expect(page.locator('.jt-row', { hasText: '"id"' }).first()).toBeVisible();
+  });
+
+  test('full screen fills the window and can be exited', async ({ page }) => {
+    await open(page, '/json-formatter');
+    await fillInput(page, NESTED);
+    const ws = page.getByTestId('workspace');
+    const before = await ws.boundingBox();
+    expect(before!.height).toBeLessThan(900);
+    await page.getByTestId('fullscreen').click();
+    await expect(page.getByTestId('fullscreen')).toContainText('Exit full screen');
+    const vp = page.viewportSize()!;
+    await expect(async () => {
+      const box = (await ws.boundingBox())!;
+      expect(Math.round(box.width)).toBe(vp.width);
+      expect(Math.round(box.height)).toBe(vp.height);
+    }).toPass({ timeout: 5000 });
+    // the editors grow with the window
+    const editor = page.locator('.je').first();
+    expect((await editor.boundingBox())!.height).toBeGreaterThan(420);
+    await page.getByTestId('fullscreen').click();
+    await expect(page.getByTestId('fullscreen')).toContainText('Full screen');
+    expect((await editor.boundingBox())!.height).toBeCloseTo(420, -1);
+  });
+
   test('sample button and download work in every mode', async ({ page }) => {
     await open(page, '/json-formatter');
     await expect(async () => {

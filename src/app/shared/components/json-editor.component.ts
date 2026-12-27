@@ -12,6 +12,7 @@ import { ToastService } from '../../core/services/toast.service';
   selector: 'app-json-editor',
   standalone: true,
   template: `
+    @if (showHeader()) {
     <div class="flex flex-wrap items-center gap-2 pb-2">
       <span class="text-[12.5px] font-semibold text-[var(--fs-text)]">{{ title() }}</span>
       <span class="text-[12px] text-[var(--fs-text-muted)]" aria-live="polite">{{ stats() }}</span>
@@ -25,6 +26,7 @@ import { ToastService } from '../../core/services/toast.service';
         }
       </div>
     </div>
+    }
     <div
       class="je relative flex overflow-hidden rounded-[10px] border bg-[var(--fs-surface)]"
       [class.je-drag]="dragging()"
@@ -88,6 +90,8 @@ export class JsonEditorComponent {
   readonly placeholder = input('');
   readonly readonly = input(false);
   readonly height = input(380);
+  /** Hide the built-in title and buttons when the page draws its own toolbar. */
+  readonly showHeader = input(true);
   readonly error = input('');
   readonly allowUpload = input(true);
   readonly accept = input('.json,.txt,application/json,text/plain');
