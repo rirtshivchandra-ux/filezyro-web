@@ -681,3 +681,48 @@ export function placeLabel(i: LabelPlacementInput): LabelPlacement {
     case 270: return { x: vy, y: i.pageHeight - vx, angle: 270 };
   }
 }
+
+// ───────────────────────────── choosing which pages to number ─────────────────────────────
+
+export type PageSelection = 'all' | 'skip-first' | 'custom';
+
+/** Parses "1-3, 5, 8-" into sorted 1-based page numbers, or returns a message that explains what is wrong. */
+export function parsePageRange(text: string, total: number): number[] | string {
+  const out = new Set<number>();
+  for (const part of text.split(',')) {
+    if (part.trim() === '') continue;
+    const m = /^\s*(\d+)?\s*(-)?\s*(\d+)?\s*$/.exec(part);
+    if (!m || (!m[1] && !m[3])) return `"${part.trim()}" is not a valid page range. Use a format like 2-5, 8.`;
+    const a = m[1] ? Number(m[1]) : 1;
+    const b = m[2] ? (m[3] ? Number(m[3]) : total) : a;
+    if (a < 1 || b < a || b > total) return `The range "${part.trim()}" is outside the document (pages 1–${total}).`;
+    for (let i = a; i <= b; i++) out.add(i);
+  }
+  if (out.size === 0) return 'Enter the pages to number, for example 2-5, 8.';
+  return [...out].sort((x, y) => x - y);
+}
+
+export function selectPages(selection: PageSelection, custom: string, total: number): number[] | string {
+  if (selection === 'all') return Array.from({ length: total }, (_, i) => i + 1);
+  if (selection === 'skip-first') {
+    return total < 2 ? 'This PDF has only one page, so there is nothing left to number after skipping it.' : Array.from({ length: total - 1 }, (_, i) => i + 2);
+  }
+  return parsePageRange(custom, total);
+}
+
+export interface PageNumberPlanItem {
+  /** 1-based page of the document. */
+  page: number;
+  /** The number printed on that page. */
+  number: number;
+  label: string;
+}
+
+/**
+ * Pairs each page with the label that will be printed on it. The first numbered page gets `start` and the
+ * count goes up by one for each numbered page, so "of N" is the last number printed.
+ */
+export function planPageNumbers(format: PageNumberFormat, pages: number[], start: number): PageNumberPlanItem[] {
+  const last = start + pages.length - 1;
+  return pages.map((page, i) => ({ page, number: start + i, label: formatPageLabel(format, start + i, last) }));
+}

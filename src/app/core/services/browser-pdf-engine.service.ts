@@ -40,6 +40,31 @@ export class BrowserPdfEngineService {
     return pdfjs;
   }
 
+  /** Renders one page, as displayed (rotation applied), to an image of the given width. */
+  async renderPagePreview(
+    file: File,
+    pageNumber: number,
+    widthPx = 320,
+  ): Promise<{ dataUrl: string; widthPt: number; heightPt: number }> {
+    const pdfjs = await this.getPdfJs();
+    const task = pdfjs.getDocument({ data: await file.arrayBuffer() });
+    try {
+      const doc = await task.promise;
+      const page = await doc.getPage(pageNumber);
+      const base = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: widthPx / base.width });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas is not available.');
+      await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+      return { dataUrl: canvas.toDataURL('image/jpeg', 0.85), widthPt: base.width, heightPt: base.height };
+    } finally {
+      void task.destroy();
+    }
+  }
+
   async renderThumbnails(
     file: File,
     scale = 0.45,

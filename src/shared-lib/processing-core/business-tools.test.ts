@@ -4,7 +4,7 @@ import {
   typingStats, parseCsv, detectCsvDelimiter, csvToJson, jsonToCsv, inferValue, CsvParseError,
   gstAdd, gstRemove, emiAmount, emiSummary, emiSchedule, salaryBreakdown, convertPay,
   applyDiscount, applyFlatDiscount, originalFromSale, discountPercentBetween,
-  parseRatesResponse, convertCurrency, calculateInvoice, integerToIndianWords, amountInWordsInr, formatPageLabel, round2,
+  parseRatesResponse, convertCurrency, calculateInvoice, integerToIndianWords, amountInWordsInr, formatPageLabel, round2, selectPages, planPageNumbers,
 } from './index.js';
 
 test('typingStats uses the 5-character word and separates gross/net speed', () => {
@@ -170,4 +170,25 @@ test('placeLabel maps the displayed corner back to unrotated PDF coordinates', a
   assert.deepEqual(placeLabel({ ...base, rotation: 270 }), { x: 30, y: 420, angle: 270 });
   const topRight = placeLabel({ ...base, rotation: 0, horizontal: 'right', vertical: 'top' });
   assert.deepEqual(topRight, { x: 530, y: 761, angle: 0 });
+});
+
+test('selectPages: all, skip first page and custom ranges', () => {
+  assert.deepEqual(selectPages('all', '', 3), [1, 2, 3]);
+  assert.deepEqual(selectPages('skip-first', '', 4), [2, 3, 4]);
+  assert.match(String(selectPages('skip-first', '', 1)), /only one page/);
+  assert.deepEqual(selectPages('custom', '2-3, 5, 3', 6), [2, 3, 5]);
+  assert.deepEqual(selectPages('custom', '4-', 6), [4, 5, 6]);
+  assert.match(String(selectPages('custom', '', 6)), /Enter the pages/);
+  assert.match(String(selectPages('custom', '9', 6)), /outside the document/);
+  assert.match(String(selectPages('custom', 'abc', 6)), /not a valid page range/);
+  assert.match(String(selectPages('custom', '3-2', 6)), /outside the document/);
+});
+
+test('planPageNumbers labels only the chosen pages and keeps "of N" consistent with them', () => {
+  assert.deepEqual(planPageNumbers('page-n-of-total', [1, 2], 1).map((p) => p.label), ['Page 1 of 2', 'Page 2 of 2']);
+  // the same settings the preview and the download both use: only page 2, counting from 2
+  assert.deepEqual(planPageNumbers('page-n-of-total', [2], 2), [{ page: 2, number: 2, label: 'Page 2 of 2' }]);
+  // skipping a cover page: page 2 is printed as 1
+  assert.deepEqual(planPageNumbers('n-of-total', [2, 3, 4], 1).map((p) => p.label), ['1 / 3', '2 / 3', '3 / 3']);
+  assert.deepEqual(planPageNumbers('n', [], 1), []);
 });

@@ -152,16 +152,101 @@ test.describe('PDF and image tools', () => {
     for (let i = 0; i < 3; i++) doc.addPage([400, 600]);
     const bytes = Buffer.from(await doc.save());
     await page.locator('input[type=file]').setInputFiles({ name: 'sample.pdf', mimeType: 'application/pdf', buffer: bytes });
-    await expect(page.getByText('3 pages')).toBeVisible();
+    await expect(page.getByText('· 3 pages')).toBeVisible();
     await page.getByLabel('Format').selectOption('page-n-of-total');
     await expect(page.getByTestId('pn-sample')).toHaveText('Page 1 of 3');
-    await page.getByLabel(/Pages to number/).fill('9');
+    await page.getByLabel('Which pages get a number?').selectOption('custom');
+    await page.getByLabel(/Custom pages/).fill('9');
     await expect(page.getByText(/outside the document/)).toBeVisible();
-    await page.getByLabel(/Pages to number/).fill('2-3');
+    await page.getByLabel(/Custom pages/).fill('2-3');
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Add page numbers/ }).click()]);
     expect(download.suggestedFilename()).toBe('sample-numbered.pdf');
     const out = await PDFDocument.load(await (await import('node:fs/promises')).readFile((await download.path())!));
     expect(out.getPageCount()).toBe(3);
+  });
+
+  /** Text on every page of a PDF, read back the way a viewer would. */
+  const pageTexts = async (path: string): Promise<string[]> => {
+    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const data = new Uint8Array(await (await import('node:fs/promises')).readFile(path));
+    const pdf = await getDocument({ data, verbosity: 0 }).promise;
+    const out: string[] = [];
+    for (let i = 1; i <= pdf.numPages; i++) out.push((await (await pdf.getPage(i)).getTextContent()).items.map((x) => ('str' in x ? x.str : '')).join(' ').trim());
+    return out;
+  };
+  const loadPdf = async (page: Page, pages: number) => {
+    await open(page, '/add-page-numbers-to-pdf');
+    const doc = await PDFDocument.create();
+    for (let i = 0; i < pages; i++) doc.addPage([400, 600]);
+    await page.locator('input[type=file]').setInputFiles({ name: 'doc.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) });
+    await expect(page.getByText(`· ${pages} pages`)).toBeVisible();
+  };
+  const download = async (page: Page) => {
+    const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Add page numbers/ }).click()]);
+    return (await d.path())!;
+  };
+
+  test('by default every page is numbered, and the preview shows the label on the page', async ({ page }) => {
+    await loadPdf(page, 3);
+    await expect(page.getByTestId('pn-summary')).toContainText('Every page will be numbered (3 pages)');
+    await expect(page.getByTestId('pn-overlay')).toHaveText('1');
+    expect(await pageTexts(await download(page))).toEqual(['1', '2', '3']);
+  });
+
+  test('"only page 2, starting at 2" leaves page 1 blank and the preview says so', async ({ page }) => {
+    await loadPdf(page, 2);
+    await page.getByLabel('Format').selectOption('page-n-of-total');
+    await page.getByLabel('Which pages get a number?').selectOption('custom');
+    await page.getByLabel(/Custom pages/).fill('2');
+    await page.getByLabel(/Start numbering at/).fill('2');
+    await expect(page.getByTestId('pn-summary')).toContainText('1 of 2 pages will be numbered');
+    await expect(page.getByTestId('pn-summary')).toContainText('No number on page 1');
+    await expect(page.getByTestId('pn-summary')).toContainText('Page 2 gets "Page 2 of 2"');
+    await expect(page.getByTestId('pn-sample')).toHaveText('Page 2 of 2');
+    expect(await pageTexts(await download(page))).toEqual(['', 'Page 2 of 2']);
+  });
+
+  test('skipping the cover page numbers the rest from 1 and the preview matches the file', async ({ page }) => {
+    await loadPdf(page, 4);
+    await page.getByLabel('Format').selectOption('n-of-total');
+    await page.getByLabel('Which pages get a number?').selectOption('skip-first');
+    await expect(page.getByTestId('pn-summary')).toContainText('3 of 4 pages will be numbered');
+    await expect(page.getByTestId('pn-summary')).toContainText('Page 2 gets "1 / 3"');
+    await expect(page.getByTestId('pn-overlay')).toHaveText('1 / 3');
+    expect(await pageTexts(await download(page))).toEqual(['', '1 / 3', '2 / 3', '3 / 3']);
+  });
+
+  test('the preview label follows the position settings', async ({ page }) => {
+    await loadPdf(page, 2);
+    const box = async (id: string) => (await page.getByTestId(id).boundingBox())!;
+    await page.getByLabel('Horizontal position').selectOption('right');
+    await page.getByLabel('Vertical position').selectOption('top');
+    await expect(async () => {
+      const p = await box('pn-preview');
+      const o = await box('pn-overlay');
+      expect(o.x + o.width / 2).toBeGreaterThan(p.x + p.width * 0.6);
+      expect(o.y + o.height / 2).toBeLessThan(p.y + p.height * 0.2);
+    }).toPass({ timeout: 5000 });
+    await page.getByLabel('Horizontal position').selectOption('left');
+    await page.getByLabel('Vertical position').selectOption('bottom');
+    await expect(async () => {
+      const p = await box('pn-preview');
+      const o = await box('pn-overlay');
+      expect(o.x + o.width / 2).toBeLessThan(p.x + p.width * 0.4);
+      expect(o.y + o.height / 2).toBeGreaterThan(p.y + p.height * 0.8);
+    }).toPass({ timeout: 5000 });
+  });
+
+  test('custom pages explain mistakes and disable the button until fixed', async ({ page }) => {
+    await loadPdf(page, 3);
+    await page.getByLabel('Which pages get a number?').selectOption('custom');
+    await expect(page.getByTestId('pn-selection-error')).toContainText('Enter the pages to number');
+    await expect(page.getByRole('button', { name: /Add page numbers/ })).toBeDisabled();
+    await page.getByLabel(/Custom pages/).fill('x');
+    await expect(page.getByTestId('pn-selection-error')).toContainText('not a valid page range');
+    await page.getByLabel(/Custom pages/).fill('2-3');
+    await expect(page.getByTestId('pn-selection-error')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Add page numbers/ })).toBeEnabled();
   });
 
   test('add page numbers rejects a non-PDF file gracefully', async ({ page }) => {
