@@ -1,13 +1,20 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  ElementRef,
+  OnDestroy,
   OnInit,
+  afterNextRender,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { MotionService } from '../../core/services/motion.service';
+import { HeroStageComponent } from './hero/hero-stage.component';
+import type { SheetKey } from './hero/hero-scene';
 import { TOOL_CATALOG } from '@filesetu/processing-core';
 import type { ToolCategory, ToolDefinition } from '@filesetu/shared-types';
 import {
@@ -82,6 +89,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
     NgTemplateOutlet,
     RouterLink,
     FormsModule,
+    HeroStageComponent,
     LucideArrowRight,
     LucideUpload,
     LucideSearch,
@@ -126,29 +134,38 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
     LucideType,
   ],
   template: `
-    <!-- Modern Practical Workspace Header -->
-    <section class="relative overflow-hidden border-b border-[var(--fs-border)] bg-[var(--fs-surface)]">
-      <!-- Subtle ambient top wash -->
-      <div
-        class="pointer-events-none absolute -top-24 right-1/4 h-72 w-[520px] rounded-full bg-gradient-to-r from-indigo-500/[0.08] via-violet-500/[0.07] to-cyan-500/[0.06] blur-3xl"
-        aria-hidden="true"
-      ></div>
+    <!-- Hero: headline, search and drop box, with a 3D (or CSS) stack of the three file types -->
+    <section data-hero class="hero relative isolate overflow-hidden border-b border-[var(--fs-border)] bg-[var(--fs-surface)]">
+      <div class="hero-bg" aria-hidden="true"></div>
 
-      <div class="relative mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-center">
-          <!-- Left: Identity + Search + Quick Access -->
-          <div class="space-y-4 lg:col-span-7">
-            <div class="home-stagger">
-              <h1 class="text-2xl font-semibold text-[var(--fs-text)] sm:text-[30px] leading-tight">
-                Free Online Image, PDF &amp; Excel Tools
+      <div class="relative mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 lg:px-8 lg:pb-14 lg:pt-12">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+          <!-- Left: identity, search -->
+          <div class="space-y-5 lg:col-span-7">
+            <p class="hero-rise hero-eyebrow" style="--i: 0">
+              <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+              {{ allToolsCount }} free tools · your files stay on your device
+            </p>
+
+            <div>
+              <h1 class="hero-title">
+                @for (w of heroWords; track $index) {
+                  <span
+                    class="hero-word"
+                    [attr.data-sheet]="w.sheet ?? null"
+                    [style.--i]="$index"
+                    (mouseenter)="w.sheet && stage()?.focusSheet(w.sheet)"
+                    (mouseleave)="stage()?.focusSheet(null)"
+                  >{{ w.text }}</span>&ngsp;
+                }
               </h1>
-              <p class="mt-1.5 max-w-2xl text-[14px] text-[var(--fs-text-muted)]">
+              <p class="hero-rise mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--fs-text-muted)]" style="--i: 5">
                 Resize and compress images to exact KB, merge and organize PDFs, and convert Excel to JSON or JSON to Excel. Browser-first processing with zero permanent storage.
               </p>
             </div>
 
             <!-- Inline Search & Quick Filter -->
-            <div class="home-stagger flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div class="hero-rise flex flex-col gap-2.5 sm:flex-row sm:items-center" style="--i: 2">
               <div class="relative flex-1">
                 <svg lucideSearch [size]="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fs-text-subtle)]"></svg>
                 <input
@@ -157,23 +174,27 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
                   (ngModelChange)="searchQuery.set($event)"
                   placeholder="Filter tools (e.g. 20 KB, resize cm, merge PDF, passport, PNG to JPG)..."
                   aria-label="Filter FileZyro tools"
-                  class="fs-input !pl-9 !h-10"
+                  class="fs-input fs-glass !pl-9 !h-11"
                 />
               </div>
-              <a routerLink="/smart-assistant" class="fs-btn fs-btn-lg fs-btn-secondary shrink-0 group">
+              <a routerLink="/smart-assistant" data-magnetic class="fs-btn fs-btn-lg fs-btn-secondary fs-glass shrink-0 group">
                 <svg lucideSparkles [size]="14" class="text-[var(--fs-primary)] transition-transform duration-200 group-hover:rotate-12"></svg>
                 <span>Smart Assistant</span>
               </a>
             </div>
-
           </div>
 
-          <!-- Right: Interactive Animated Dropzone -->
-          <div class="home-stagger lg:col-span-5">
+          <!-- Right: the file stack, then the drop box -->
+          <div class="space-y-3 lg:col-span-5">
+            <div class="hero-rise" style="--i: 3">
+              <app-hero-stage [dragging]="heroDragOver()" (sheetSelect)="onSheetSelect($event)" />
+            </div>
+
             <div
-              class="group rounded-[14px] border-2 border-dashed p-5 transition-all duration-200 cursor-pointer"
+              class="hero-rise fs-glass group cursor-pointer rounded-[14px] border-2 border-dashed p-5 transition-all duration-200"
+              style="--i: 4"
               [style.border-color]="heroDragOver() ? 'var(--fs-primary)' : 'var(--fs-border-strong)'"
-              [style.background-color]="heroDragOver() ? 'var(--fs-primary-muted)' : 'var(--fs-bg)'"
+              [style.background-color]="heroDragOver() ? 'var(--fs-primary-muted)' : null"
               [class.scale-[0.99]]="heroDragOver()"
               (dragover)="onHeroDragOver($event)"
               (dragleave)="heroDragOver.set(false)"
@@ -198,7 +219,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
                     Routes images to Compressor and PDFs to Merge or Organize.
                   </p>
                 </div>
-                <span class="fs-btn fs-btn-primary fs-btn-sm shrink-0">Open</span>
+                <span data-magnetic class="fs-btn fs-btn-primary fs-btn-sm shrink-0">Open</span>
               </label>
             </div>
           </div>
@@ -219,7 +240,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
         <section class="mb-7" aria-label="Main tool areas">
           <div class="grid grid-cols-1 gap-3.5 md:grid-cols-3">
             @for (area of focusAreas; track area.title) {
-              <div class="fs-panel flex flex-col p-4">
+              <div class="fs-panel fs-glass-card flex flex-col p-4" data-reveal data-tilt>
                 <div class="mb-2.5 flex items-center gap-2.5">
                   <span class="flex h-9 w-9 items-center justify-center rounded-[9px]" [class]="area.iconClass">
                     @switch (area.icon) {
@@ -240,7 +261,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
                     </li>
                   }
                 </ul>
-                <a [routerLink]="area.route" class="mt-auto text-[12.5px] font-semibold text-[var(--fs-primary)] hover:underline">{{ area.cta }} →</a>
+                <a [routerLink]="area.route" data-magnetic class="mt-auto self-start text-[12.5px] font-semibold text-[var(--fs-primary)] hover:underline">{{ area.cta }} →</a>
               </div>
             }
           </div>
@@ -249,7 +270,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
 
       <!-- Recently Added -->
       @if (!searchQuery().trim() && recentTools.length) {
-        <div>
+        <div data-reveal>
           <div class="mb-3.5 flex items-center justify-between">
             <h2 class="text-[13px] font-semibold uppercase tracking-wider text-[var(--fs-text-subtle)]">
               Recently Added
@@ -316,7 +337,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
       } @else {
         <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
           @for (section of categorySections; track section.category) {
-            <div class="fs-panel overflow-hidden">
+            <div class="fs-panel overflow-hidden" data-reveal>
               <div class="border-b border-[var(--fs-border)] bg-[var(--fs-surface-subtle)]/70 px-4 py-3 flex items-center justify-between">
                 <div>
                   <h2 class="text-[13.5px] font-semibold text-[var(--fs-text)]">{{ section.title }}</h2>
@@ -451,10 +472,47 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
     </ng-template>
   `,
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit, OnDestroy {
   private readonly seo = inject(SeoService);
   private readonly pendingFiles = inject(PendingFilesService);
   private readonly router = inject(Router);
+  private readonly motion = inject(MotionService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly stage = viewChild(HeroStageComponent);
+  private stopMotion: (() => void) | null = null;
+  private destroyed = false;
+
+  /** The headline, split into words so each can rise in turn. The three file types link to their sheet in the 3D scene. */
+  readonly heroWords: Array<{ text: string; sheet?: SheetKey }> = [
+    { text: 'Free' },
+    { text: 'Online' },
+    { text: 'Image,', sheet: 'image' },
+    { text: 'PDF', sheet: 'pdf' },
+    { text: '&' },
+    { text: 'Excel', sheet: 'excel' },
+    { text: 'Tools' },
+  ];
+  private readonly sheetRoutes: Record<SheetKey, string> = { pdf: '/merge-pdf', image: '/image-resizer', excel: '/excel-to-json' };
+
+  constructor() {
+    // GSAP is an enhancement: it is only fetched, after hydration, for visitors who get the full motion tier.
+    afterNextRender(() => {
+      if (this.motion.profile.tier !== 'full') return;
+      void import('./hero/home-motion').then((m) => {
+        if (this.destroyed) return;
+        this.stopMotion = m.initHomeMotion(this.host.nativeElement, { onHeroProgress: (p) => this.stage()?.setProgress(p) });
+      });
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    this.stopMotion?.();
+  }
+
+  onSheetSelect(key: SheetKey): void {
+    void this.router.navigateByUrl(this.sheetRoutes[key]);
+  }
 
   readonly allToolsCount = TOOL_CATALOG.length;
   readonly heroDragOver = signal<boolean>(false);
