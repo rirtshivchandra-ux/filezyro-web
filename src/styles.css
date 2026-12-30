@@ -515,3 +515,201 @@ html.fs-theme-switching *::after {
   }
   @page { margin: 12mm; }
 }
+
+/* ==========================================================================
+   Home hero: glass surfaces, staggered headline, CSS paper stack, 3D canvas
+   ========================================================================== */
+.fs-glass {
+  background: var(--fs-surface-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+}
+
+.fs-glass-card {
+  position: relative;
+  background: var(--fs-surface-glass);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+}
+.fs-glass-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s var(--fs-ease);
+  background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 0%), var(--fs-primary-muted), transparent 62%);
+}
+.fs-glass-card:hover::after { opacity: 1; }
+
+/* Gradient lighting behind the hero. --mx / --my follow the pointer (set by GSAP, with sensible defaults). */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(520px circle at var(--mx, 72%) var(--my, 28%), rgba(99, 102, 241, 0.15), transparent 62%),
+    radial-gradient(720px circle at 6% 0%, rgba(6, 182, 212, 0.10), transparent 60%),
+    radial-gradient(620px circle at 96% 100%, rgba(139, 92, 246, 0.10), transparent 60%);
+}
+.dark .hero-bg {
+  background:
+    radial-gradient(540px circle at var(--mx, 72%) var(--my, 28%), rgba(99, 102, 241, 0.26), transparent 62%),
+    radial-gradient(720px circle at 6% 0%, rgba(6, 182, 212, 0.14), transparent 60%),
+    radial-gradient(620px circle at 96% 100%, rgba(139, 92, 246, 0.16), transparent 60%);
+}
+
+.hero-rise {
+  animation: fs-enter 0.7s var(--fs-ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--fs-border);
+  border-radius: 999px;
+  background: var(--fs-surface-glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--fs-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.hero-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fs-success);
+  box-shadow: 0 0 0 3px var(--fs-success-muted);
+}
+
+.hero-title {
+  color: var(--fs-text);
+  font-size: clamp(2.2rem, 4.7vw, 3.65rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.hero-word {
+  display: inline-block;
+  animation: hero-word-in 0.8s var(--fs-ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+@keyframes hero-word-in {
+  from { opacity: 0; transform: translate3d(0, 0.45em, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+/* The three file types are tinted like their sheet; hovering one brings that sheet forward. */
+.hero-word[data-sheet] {
+  --tint: var(--fs-primary);
+  border-radius: 0.12em;
+  background: linear-gradient(var(--tint), var(--tint)) 0 94% / 100% 0.07em no-repeat;
+  transition: background-size 0.25s var(--fs-ease), background-color 0.25s;
+}
+.hero-word[data-sheet='pdf'] { --tint: #e5484d; }
+.hero-word[data-sheet='image'] { --tint: #6366f1; }
+.hero-word[data-sheet='excel'] { --tint: #16a34a; }
+.hero-word[data-sheet]:hover {
+  background-size: 100% 100%;
+  background-color: color-mix(in srgb, var(--tint) 14%, transparent);
+}
+
+.hero-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(250px, 56vw, 380px);
+}
+@media (min-width: 1024px) {
+  .hero-stage { height: 380px; }
+}
+.hero-stage-glow {
+  position: absolute;
+  inset: -8% -4%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(129, 140, 248, 0.30), rgba(34, 211, 238, 0.12) 58%, transparent 78%);
+  transition: opacity 0.6s;
+}
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  animation: fs-enter 0.6s var(--fs-ease) both;
+}
+.hero-pause {
+  position: absolute;
+  z-index: 2; /* above the canvas, which is appended after it */
+  right: 4px;
+  bottom: 2px;
+  padding: 3px 10px;
+  border: 1px solid var(--fs-border);
+  border-radius: 999px;
+  background: var(--fs-surface-glass);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--fs-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+.hero-pause:hover, .hero-pause:focus-visible { opacity: 1; }
+.hero-pause:focus-visible { outline: 2px solid var(--fs-primary); outline-offset: 2px; }
+
+/* CSS paper stack: the prerendered picture, and the fallback when the 3D scene does not run. */
+.hero-fan {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  transition: opacity 0.5s var(--fs-ease);
+}
+.hero-fan--hidden { opacity: 0; pointer-events: none; }
+.hs {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 54%;
+  aspect-ratio: 3 / 4;
+  padding: 7% 8%;
+  border-radius: 12px;
+  background: linear-gradient(#fff, #f1f3f9);
+  box-shadow: 0 22px 44px -16px rgba(30, 27, 75, 0.38), 0 2px 6px rgba(15, 23, 42, 0.08);
+  transition: transform 0.5s var(--fs-ease), translate 0.4s var(--fs-ease), scale 0.4s var(--fs-ease);
+}
+.hs--pdf { transform: translateX(-66%) translateZ(-60px) rotateY(24deg) rotateZ(4deg); }
+.hs--excel { transform: translateX(66%) translateZ(-40px) rotateY(-24deg) rotateZ(-4deg); padding: 0; gap: 0; overflow: hidden; }
+.hs--image { transform: translateY(-3%) translateZ(40px); padding: 5%; gap: 0; }
+.hs.is-focus { translate: 0 -10px; scale: 1.05; }
+.hs-tag { align-self: flex-start; padding: 5px 9px; border-radius: 6px; color: #fff; font: 700 10px/1 var(--fs-font-sans); }
+.hs-tag--red { background: #e5484d; }
+.hs-bar { display: block; height: 5px; border-radius: 3px; background: #dfe3ee; }
+.hs-bar--title { height: 8px; width: 64%; margin-top: 6px; background: #1e2433; }
+.hs-bar--sub { width: 40%; background: #c3c9d8; margin-bottom: 4px; }
+.hs-bar--hl { background: #f9c9cb; }
+.hs-bar--short { width: 52%; }
+.hs-foot { margin-top: auto; text-align: center; color: #7b8397; font: 600 8px/1 var(--fs-font-sans); }
+.hs-head { display: flex; justify-content: space-between; padding: 9px 10px; background: linear-gradient(90deg, #16a34a, #0f766e); color: #fff; font: 700 10px/1 var(--fs-font-sans); }
+.hs-mono { font-family: ui-monospace, Consolas, monospace; }
+.hs-grid { display: grid; grid-template-columns: repeat(4, 1fr); margin: 9px; border: 1px solid #d9deea; }
+.hs-grid i { display: block; height: 13px; border: 0.5px solid #d9deea; background: #fff; }
+.hs-grid i:nth-child(4n + 3) { background: #e8f7ee; }
+.hs-grid i:nth-child(-n + 4) { background: #e9edf5; }
+.hs-bars { display: flex; align-items: flex-end; gap: 6px; height: 28%; margin: auto 10px 10px; }
+.hs-bars i { flex: 1; border-radius: 3px; background: linear-gradient(#34d399, #16a34a); }
+.hs-photo { position: relative; flex: 0 0 66%; overflow: hidden; border-radius: 8px; background: linear-gradient(#4f46e5, #c084fc 55%, #fdba74); }
+.hs-sun { position: absolute; top: 16%; right: 18%; width: 20%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, 0.92); }
+.hs-hill { position: absolute; inset: auto 0 0; height: 44%; background: #312e81; clip-path: polygon(0 100%, 0 45%, 28% 0, 45% 62%, 70% 8%, 100% 72%, 100% 100%); }
+.hs-pill { align-self: flex-start; margin-top: 8px; padding: 4px 9px; border-radius: 999px; background: #e8f7ee; color: #16a34a; font: 700 9px/1 var(--fs-font-sans); }
+.hs--image .hs-bar { margin-top: 8px; }

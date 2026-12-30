@@ -35,9 +35,9 @@ describe('SeoService', () => {
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href'))
       .toBe('https://filezyro.com/image-resizer');
     expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content'))
-      .toBe('https://filezyro.com/brand-icon.png?v=3');
+      .toBe('https://filezyro.com/brand-icon.png?v=4');
     expect(document.querySelector('meta[name="twitter:image"]')?.getAttribute('content'))
-      .toBe('https://filezyro.com/brand-icon.png?v=3');
+      .toBe('https://filezyro.com/brand-icon.png?v=4');
 
     seo.updatePageMeta({
       title: 'All Tools | FileZyro',

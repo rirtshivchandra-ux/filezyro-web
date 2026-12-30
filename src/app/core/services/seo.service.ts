@@ -26,7 +26,7 @@ export class SeoService {
       cfg.canonical === null
         ? null
         : new URL(cfg.canonical ?? cfg.path, siteUrl).toString();
-    const socialImageUrl = new URL('/brand-icon.png?v=3', siteUrl).toString();
+    const socialImageUrl = new URL('/brand-icon.png?v=4', siteUrl).toString();
     this.titleSvc.setTitle(cfg.title);
 
     this.metaSvc.updateTag({ name: 'description', content: cfg.description });
