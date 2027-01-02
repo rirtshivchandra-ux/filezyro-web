@@ -98,6 +98,11 @@ export const routes: Routes = [
       import('./features/pdf-tools/merge-pdf.component').then((m) => m.MergePdfComponent),
   },
   {
+    path: 'remove-background',
+    loadComponent: () =>
+      import('./features/image-tools/remove-background.component').then((m) => m.RemoveBackgroundComponent),
+  },
+  {
     path: 'compress-pdf',
     loadComponent: () =>
       import('./features/pdf-tools/compress-pdf.component').then((m) => m.CompressPdfComponent),

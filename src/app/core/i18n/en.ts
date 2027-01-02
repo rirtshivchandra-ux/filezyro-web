@@ -153,6 +153,21 @@ export const EN = {
   'age.err.day': '{monthName} {year} has {max} days, so {day} is not a valid day.',
   'age.err.future': 'Date of birth cannot be in the future.',
   'age.err.before': 'This date is before the date of birth.',
+
+  'bg.action': 'Remove background',
+  'bg.background': 'New background',
+  'bg.transparent': 'Transparent',
+  'bg.white': 'White',
+  'bg.blue': 'Blue',
+  'bg.custom': 'Custom colour',
+  'bg.customColour': 'Colour',
+  'bg.badColour': 'Enter a colour like #ffffff.',
+  'bg.firstUse': 'The first time, your browser downloads the AI model (about 4.6 MB) and its runtime (about 15 MB) from FileZyro and keeps them for next time. Your photos stay on this device.',
+  'bg.loadingModel': 'Loading the AI model (first time only)...',
+  'bg.working': 'Removing background: photo {n} of {total}',
+  'bg.noSubject': '{name}: no clear subject was found, so the result may be blank or unchanged. Try a photo with one person against a plain background.',
+  'bg.tooMany': 'Only the first 10 photos were added.',
+  'bg.failed': 'Background removal failed.',
 } as const;
 
 export type TranslationKey = keyof typeof EN;

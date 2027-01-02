@@ -9,3 +9,4 @@ export * from './json-text.js';
 export * from './site-pages.js';
 export * from './pdf-compress.js';
 export * from './landing-pages.js';
+export * from './bg-removal.js';
