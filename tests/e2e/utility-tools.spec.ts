@@ -197,7 +197,7 @@ test.describe('directory, SEO and routing', () => {
     }
     await page.getByLabel('Filter FileZyro tools').fill('qr');
     await expect(page.getByRole('heading', { name: 'Recently Added' })).toBeHidden();
-    await expect(page.getByRole('link', { name: /QR Code Generator/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /QR Code Generator/ }).first()).toBeVisible();
   });
 
   test('navigating between tools updates title and canonical', async ({ page }) => {
