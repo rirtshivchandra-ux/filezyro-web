@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { TOOL_CATALOG } from '@filesetu/processing-core';
+import { TOOL_CATALOG } from '@filesetu/processing-core/tools-catalog';
 import type { ToolCategory, ToolDefinition } from '@filesetu/shared-types';
 import {
   LucideArrowRight,

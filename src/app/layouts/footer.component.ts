@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { LucideCheckCircle2 } from '../shared/icons/lucide-icons';
 import { AnalyticsService } from '../core/services/analytics.service';
 import { BrandConfigService } from '../core/services/brand-config.service';
-import { SITE_PAGES } from '@filesetu/processing-core';
+import { SITE_PAGES } from '@filesetu/processing-core/site-pages';
 import { BrandLogoComponent } from '../shared/components/brand-logo.component';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { I18nService } from '../core/i18n/i18n.service';

@@ -1,6 +1,6 @@
 import { InjectionToken, Injectable, inject } from '@angular/core';
 
-import { SITE_CONTACT } from '@filesetu/processing-core';
+import { SITE_CONTACT } from '@filesetu/processing-core/site-pages';
 
 export interface BrandConfig {
   brandName: string;

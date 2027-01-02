@@ -1,7 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { EXAM_LANDING_META, TOOL_CATALOG } from '@filesetu/processing-core';
+import { EXAM_LANDING_META } from '@filesetu/processing-core/landing-pages';
+import { TOOL_CATALOG } from '@filesetu/processing-core/tools-catalog';
 import { BrandConfigService } from './brand-config.service';
 import {
   INFO_PAGE_TYPES,

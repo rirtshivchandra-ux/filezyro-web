@@ -1,5 +1,7 @@
 import { Route, Routes } from '@angular/router';
-import { EXAM_LANDING_PAGES, SITE_PAGES } from '@filesetu/processing-core';
+// Deep imports: the barrel would pull every calculator and converter into the first download.
+import { EXAM_LANDING_PAGES } from '@filesetu/processing-core/landing-pages';
+import { SITE_PAGES } from '@filesetu/processing-core/site-pages';
 
 export const routes: Routes = [
   {
