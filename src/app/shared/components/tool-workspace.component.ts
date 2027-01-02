@@ -25,7 +25,7 @@ import { FsTooltipDirective } from '../ui/tooltip.directive';
 import { ShareBarComponent } from './share-bar.component';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { SampleFileService } from '../../core/services/sample-file.service';
+import { SampleFileService, type SampleKind } from '../../core/services/sample-file.service';
 import { BreadcrumbsComponent } from './breadcrumbs.component';
 import { ComparisonSliderComponent } from './comparison-slider.component';
 import { ProcessingIndicatorComponent } from './processing-indicator.component';
@@ -161,7 +161,7 @@ export interface ProcessedResultItem {
                     [disabled]="sampleBusy()"
                     class="fs-btn fs-btn-ghost min-h-[44px] sm:min-h-[36px] cursor-pointer"
                   >
-                    {{ (sampleBusy() ? 'tool.samplePreparing' : sampleKind() === 'pdf' ? 'tool.samplePdf' : 'tool.sampleImage') | t }}
+                    {{ (sampleBusy() ? 'tool.samplePreparing' : sampleKind() === 'pdf' ? 'tool.samplePdf' : sampleKind() === 'portrait' ? 'tool.samplePortrait' : 'tool.sampleImage') | t }}
                   </button>
                   <p class="text-[11.5px] text-[var(--fs-text-subtle)]">
                     {{ 'tool.sampleNote' | t }}
@@ -479,6 +479,8 @@ export class ToolWorkspaceComponent {
   readonly executionMode = input<'browser' | 'server'>('browser');
   readonly showComparison = input<boolean>(true);
   readonly canProcess = input<boolean>(false);
+  /** Overrides the example file offered when no file is chosen (otherwise derived from `accept`). */
+  readonly sampleType = input<SampleKind | null>(null);
 
   readonly files = input<QueuedFileItem[]>([]);
   readonly results = input<ProcessedResultItem[]>([]);
@@ -496,7 +498,7 @@ export class ToolWorkspaceComponent {
   readonly dragOver = signal<boolean>(false);
   readonly sampleBusy = signal<boolean>(false);
   /** Which example file this tool can take, derived from what it accepts. */
-  readonly sampleKind = computed(() => this.samples.kindFor(this.accept()));
+  readonly sampleKind = computed(() => this.sampleType() ?? this.samples.kindFor(this.accept()));
   readonly activeFileId = signal<string | null>(null);
   readonly Math = Math;
   private previousStatus: 'idle' | 'processing' | 'done' | 'error' = 'idle';

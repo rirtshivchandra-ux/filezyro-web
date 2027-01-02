@@ -56,29 +56,38 @@ import { FsTooltipDirective } from '../ui/tooltip.directive';
         </div>
       </div>
 
-      <!-- Canvas Viewport -->
+      <!-- Canvas Viewport: the original and the output are separate layers, each clipped to its own side, so
+           transparent parts of the output show the checkerboard rather than the original photo underneath. -->
       <div
-        class="fs-checkerboard relative h-72 sm:h-[360px] w-full overflow-hidden select-none"
+        class="fs-transparency-grid relative h-72 sm:h-[360px] w-full overflow-hidden select-none"
+        data-testid="comparison-viewport"
         (pointerdown)="onPointerDown($event)"
         (pointermove)="onPointerMove($event)"
         (pointerup)="dragging.set(false)"
         (pointerleave)="dragging.set(false)"
       >
         <div
-          class="relative flex h-full w-full items-center justify-center p-4 transition-transform duration-150"
+          class="relative h-full w-full transition-transform duration-150"
           [style.transform]="'scale(' + zoomPercent() / 100 + ')'"
         >
           @if (beforeUrl()) {
-            <img
-              [src]="beforeUrl()"
-              alt="Original image preview"
-              class="max-h-full max-w-full object-contain pointer-events-none"
-            />
+            <div
+              class="absolute inset-0 flex items-center justify-center overflow-hidden p-4 pointer-events-none"
+              data-layer="before"
+              [style.clip-path]="afterUrl() ? 'inset(0 ' + (100 - sliderPercent()) + '% 0 0)' : 'none'"
+            >
+              <img
+                [src]="beforeUrl()"
+                alt="Original image preview"
+                class="max-h-full max-w-full object-contain"
+              />
+            </div>
           }
 
           @if (afterUrl()) {
             <div
               class="absolute inset-0 flex items-center justify-center overflow-hidden p-4 pointer-events-none"
+              data-layer="after"
               [style.clip-path]="'inset(0 0 0 ' + sliderPercent() + '%)'"
             >
               <img
