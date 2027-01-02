@@ -21,6 +21,8 @@ export interface ExamLandingPage {
   presetId: string | null;
   /** True when the current process commonly asks for a live (webcam) photo instead of an upload. */
   liveCapture?: boolean;
+  /** When an official notice states the live-capture rule, what it says and where (shown on the page). */
+  liveCaptureSource?: { text: string; sourceName: string; sourceUrl: string; year: string };
 }
 
 export const EXAM_LANDING_PAGES: ExamLandingPage[] = [
@@ -28,7 +30,13 @@ export const EXAM_LANDING_PAGES: ExamLandingPage[] = [
   { id: 'ssc-signature', route: '/ssc-signature-resizer', tool: 'signature', exam: 'SSC', body: 'Staff Selection Commission', presetId: 'ssc-signature' },
   { id: 'upsc-photo', route: '/upsc-photo-resizer', tool: 'photo', exam: 'UPSC', body: 'Union Public Service Commission', presetId: 'upsc-photo' },
   { id: 'upsc-signature', route: '/upsc-signature-resizer', tool: 'signature', exam: 'UPSC', body: 'Union Public Service Commission', presetId: 'upsc-signature' },
-  { id: 'bpsc-photo', route: '/bpsc-photo-resizer', tool: 'photo', exam: 'BPSC', body: 'Bihar Public Service Commission', presetId: null, liveCapture: true },
+  { id: 'bpsc-photo', route: '/bpsc-photo-resizer', tool: 'photo', exam: 'BPSC', body: 'Bihar Public Service Commission', presetId: null, liveCapture: true,
+    liveCaptureSource: {
+      text: 'the photo is captured live with a webcam while you apply, against a white or light-coloured background with enough light; no photo file is uploaded',
+      sourceName: 'BPSC Integrated 72nd Combined (Preliminary) Competitive Examination advertisement, p. 10',
+      sourceUrl: 'https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/Advertisement-Integrated-72th-CCE-PT_BPSC-20260505-p1euvo.pdf',
+      year: '2026',
+    } },
   { id: 'bpsc-signature', route: '/bpsc-signature-resizer', tool: 'signature', exam: 'BPSC', body: 'Bihar Public Service Commission', presetId: 'bpsc-signature' },
   { id: 'bseb-document', route: '/bseb-document-resizer', tool: 'photo', exam: 'BSEB', body: 'Bihar School Examination Board', presetId: null },
   { id: 'railway-photo', route: '/railway-exam-photo-resizer', tool: 'photo', exam: 'Railway (RRB)', body: 'Railway Recruitment Boards', presetId: null, liveCapture: true },

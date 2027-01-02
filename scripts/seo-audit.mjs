@@ -50,7 +50,15 @@ const prerendered = new Set(['/']);
     else if (name === 'index.html' && rel) prerendered.add(rel);
   }
 })(root);
-for (const r of prerendered) if (!sitemapRoutes.has(r)) warn(r, 'prerendered but missing from sitemap.xml');
+// A page may stay out of the sitemap only if it canonicalises to a page that is in it (preset shortcuts).
+for (const r of prerendered) {
+  if (sitemapRoutes.has(r)) continue;
+  const html = readFileSync(htmlFileFor(r), 'utf8');
+  const canon = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => attrs(m[0])).filter((a) => a.rel === 'canonical');
+  if (canon.length !== 1) warn(r, 'prerendered but missing from sitemap.xml');
+  else if (canon[0].href === `${SITE}${r}`) fail(r, 'self-canonical page missing from sitemap.xml');
+  else if (!sitemapRoutes.has(toRoute(canon[0].href))) fail(r, `canonical ${canon[0].href} is not a sitemap URL`);
+}
 for (const r of sitemapRoutes) if (!prerendered.has(r)) fail(r, 'in sitemap.xml but not prerendered (would be a soft 404)');
 
 // ── per page ──────────────────────────────────────────────────────────────

@@ -45,6 +45,33 @@ test('forwards path and query, sets the visitor IP with the secret, strips spoof
   assert.equal(calls[0].init.redirect, 'manual');
 });
 
+test('correlation id: cf-ray is forwarded as X-Request-Id and echoed on Worker errors', async () => {
+  const { calls, impl } = capture();
+  await proxyApi(new Request('https://filezyro.com/api/v1/health', { headers: { 'cf-ray': '8f1d2c3b4a5e6f70-BOM' } }), env, impl);
+  assert.equal(calls[0].init.headers.get('x-request-id'), 'cf-8f1d2c3b4a5e6f70-BOM');
+  const origError = console.error; console.error = () => {};
+  try {
+    const down = await proxyApi(new Request('https://filezyro.com/api/v1/x', { headers: { 'cf-ray': '8f1d2c3b4a5e6f70-BOM' } }), env, async () => { throw new TypeError('down'); });
+    const body = await down.json();
+    assert.equal(body.requestId, 'cf-8f1d2c3b4a5e6f70-BOM');
+    assert.equal(body.path, '/api/v1/x');
+    assert.equal(down.headers.get('x-request-id'), 'cf-8f1d2c3b4a5e6f70-BOM');
+  } finally { console.error = origError; }
+});
+
+test('an unexpected Worker error on /api is a JSON 500, and never affects page requests', async () => {
+  const origError = console.error; console.error = () => {};
+  try {
+    const broken = { API_ORIGIN: 'https://api.example.test', PROXY_SHARED_SECRET: SECRET, ASSETS: { fetch: async () => new Response('page') } };
+    Object.defineProperty(broken, 'API_ORIGIN', { get() { throw new Error('boom'); } });
+    const res = await worker.fetch(new Request('https://filezyro.com/api/v1/health'), broken);
+    assert.equal(res.status, 500);
+    assert.equal((await res.json()).errorCode, 'PROXY_ERROR');
+    const page = await worker.fetch(new Request('https://filezyro.com/word-counter'), broken);
+    assert.equal(await page.text(), 'page');
+  } finally { console.error = origError; }
+});
+
 test('without a valid secret the visitor-IP headers are not sent', async () => {
   const { calls, impl } = capture();
   const req = new Request('https://filezyro.com/api/v1/health', { headers: { 'cf-connecting-ip': '198.51.100.7' } });

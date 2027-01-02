@@ -59,7 +59,7 @@ test.describe('exam landing pages', () => {
       await expect(page.getByLabel('Max KB')).toHaveValue('');
       await expect(page.getByTestId('preset-info')).toHaveCount(0);
       // The page explains that sizes come from the user's notification.
-      await expect(page.getByText(/does not publish a fixed .* size|depend on the recruitment or form/).first()).toBeVisible();
+      await expect(page.getByText(/does not publish a fixed .* size|depend on the recruitment or form|shows no fixed size/).first()).toBeVisible();
     }
   });
 

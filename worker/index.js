@@ -21,11 +21,18 @@ const DROP_REQUEST_HEADERS = [
   'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-real-ip', 'forwarded',
 ];
 
-function jsonError(status, errorCode, message) {
-  return new Response(JSON.stringify({ statusCode: status, errorCode, message }), {
+function jsonError(status, errorCode, message, requestId, path) {
+  // Same shape as the API's own error body, so the site shows one kind of message.
+  return new Response(JSON.stringify({ statusCode: status, errorCode, message, timestamp: new Date().toISOString(), path, requestId }), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-request-id': requestId },
   });
+}
+
+/** Correlation ID shared by Cloudflare logs (cf-ray), this Worker's errors and the API's logs. */
+export function requestIdFor(request) {
+  const ray = request.headers.get('cf-ray');
+  return ray && /^[A-Za-z0-9-]{8,64}$/.test(ray) ? `cf-${ray}` : crypto.randomUUID();
 }
 
 /** Returns the configured origin (scheme + host) or null when missing or not https (http allowed for localhost). */
@@ -43,12 +50,13 @@ export function apiOrigin(env) {
 }
 
 export async function proxyApi(request, env, fetchImpl = fetch) {
+  const incoming = new URL(request.url);
+  const requestId = requestIdFor(request);
   const origin = apiOrigin(env);
   if (!origin) {
-    return jsonError(503, 'API_NOT_CONFIGURED', 'The processing server is not configured yet. Browser-only tools still work.');
+    return jsonError(503, 'API_NOT_CONFIGURED', 'The processing server is not configured yet. Browser-only tools still work.', requestId, incoming.pathname);
   }
 
-  const incoming = new URL(request.url);
   const target = new URL(incoming.pathname + incoming.search, origin);
 
   const headers = new Headers(request.headers);
@@ -59,6 +67,7 @@ export async function proxyApi(request, env, fetchImpl = fetch) {
     headers.set(SECRET_HEADER, secret);
     headers.set(CLIENT_IP_HEADER, visitorIp);
   }
+  headers.set('x-request-id', requestId);
   headers.set('x-forwarded-host', incoming.host);
   headers.set('x-forwarded-proto', incoming.protocol.replace(':', ''));
 
@@ -75,14 +84,16 @@ export async function proxyApi(request, env, fetchImpl = fetch) {
     });
   } catch (err) {
     const timedOut = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
+    console.error(JSON.stringify({ level: 'error', requestId, path: incoming.pathname, time: new Date().toISOString(), error: timedOut ? 'timeout' : String(err?.message ?? err) }));
     return timedOut
-      ? jsonError(504, 'API_TIMEOUT', 'The processing server took too long to answer. Please try again with a smaller file.')
-      : jsonError(502, 'API_UNREACHABLE', 'The processing server is not reachable right now. Please try again in a minute.');
+      ? jsonError(504, 'API_TIMEOUT', 'The processing server took too long to answer. Please try again with a smaller file.', requestId, incoming.pathname)
+      : jsonError(502, 'API_UNREACHABLE', 'The processing server is not reachable right now. Please try again in a minute.', requestId, incoming.pathname);
   }
 
   const out = new Headers(upstream.headers);
   out.delete('set-cookie'); // the API sets none; never let one leak onto filezyro.com
   out.delete('x-powered-by');
+  if (!out.has('x-request-id')) out.set('x-request-id', requestId);
   if (!out.has('cache-control')) out.set('cache-control', 'no-store');
   return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
 }
@@ -90,7 +101,16 @@ export async function proxyApi(request, env, fetchImpl = fetch) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (pathname === '/api' || pathname.startsWith('/api/')) return proxyApi(request, env);
+    if (pathname === '/api' || pathname.startsWith('/api/')) {
+      try {
+        return await proxyApi(request, env);
+      } catch (err) {
+        // Never let an unexpected Worker error escape as Cloudflare's generic error page.
+        const requestId = requestIdFor(request);
+        console.error(JSON.stringify({ level: 'error', requestId, path: pathname, time: new Date().toISOString(), error: String(err?.message ?? err) }));
+        return jsonError(500, 'PROXY_ERROR', 'Something went wrong while contacting the processing server. Please try again.', requestId, pathname);
+      }
+    }
     return env.ASSETS.fetch(request);
   },
 };
