@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  analyzeText, convertCase, parseIsoDate, calculateAge, dateDifference, calculatePercentage,
+  analyzeText, convertCase, parseIsoDate, parseDmyDate, formatDmyDate, calendarDifference, daysInMonth, compareDates, calculateAge, dateDifference, calculatePercentage,
   convertUnit, shiftClock, clockDifference, parseClock, secondsToDuration, generatePassword,
   estimatePasswordStrength, parseHex, rgbToHex, rgbToHsl, hslToRgb, rgbToCmyk, contrastRatio, cleanNumber,
 } from './index.js';
@@ -136,4 +136,82 @@ test('colour conversions round-trip and match reference values', () => {
   assert.deepEqual(rgbToCmyk({ r: 255, g: 0, b: 0 }), { c: 0, m: 100, y: 100, k: 0 });
   assert.equal(Math.round(contrastRatio({ r: 0, g: 0, b: 0 }, { r: 255, g: 255, b: 255 })), 21);
   assert.equal(contrastRatio({ r: 255, g: 255, b: 255 }, { r: 255, g: 255, b: 255 }), 1);
+});
+
+test('parseDmyDate accepts Indian DD/MM/YYYY input in common separators and pads single digits', () => {
+  assert.deepEqual(parseDmyDate('15/08/1995'), { date: { year: 1995, month: 8, day: 15 } });
+  assert.deepEqual(parseDmyDate('5-3-2001'), { date: { year: 2001, month: 3, day: 5 } });
+  assert.deepEqual(parseDmyDate(' 01.12.1999 '), { date: { year: 1999, month: 12, day: 1 } });
+  // Day first: 03/04 is 3 April, never 4 March.
+  assert.deepEqual(parseDmyDate('03/04/2020'), { date: { year: 2020, month: 4, day: 3 } });
+});
+
+test('parseDmyDate rejects impossible dates with a reason, including leap-year rules', () => {
+  const err = (s: string) => (parseDmyDate(s) as { error: string }).error;
+  assert.match(err('31/02/2024'), /February 2024 has 29 days/);
+  assert.match(err('29/02/2023'), /no 29 February in 2023/);
+  assert.match(err('29/02/1900'), /no 29 February in 1900/); // divisible by 100, not by 400
+  assert.ok('date' in parseDmyDate('29/02/2000')); // divisible by 400
+  assert.ok('date' in parseDmyDate('29/02/2024'));
+  assert.match(err('31/04/2024'), /April 2024 has 30 days/);
+  assert.match(err('10/13/2024'), /month must be between 1 and 12/);
+  assert.match(err('00/05/2024'), /not a valid day/);
+  assert.match(err('2024-05-10'), /DD\/MM\/YYYY/);
+  assert.match(err('1/1/24'), /DD\/MM\/YYYY/);
+  assert.match(err(''), /DD\/MM\/YYYY/);
+  assert.match(err('abc'), /DD\/MM\/YYYY/);
+});
+
+test('formatDmyDate round-trips with parseDmyDate', () => {
+  assert.equal(formatDmyDate({ year: 2001, month: 3, day: 5 }), '05/03/2001');
+  const back = parseDmyDate(formatDmyDate({ year: 1987, month: 11, day: 30 })) as { date: unknown };
+  assert.deepEqual(back.date, { year: 1987, month: 11, day: 30 });
+});
+
+test('calculateAge: month-end and leap-day rules are consistent', () => {
+  const ymd = (a: string, b: string) => { const r = calculateAge(d(a), d(b)); return [r.years, r.months, r.days]; };
+  // 31 Jan + 1 month is the last day of February.
+  assert.deepEqual(ymd('2023-01-31', '2023-02-28'), [0, 1, 0]);
+  assert.deepEqual(ymd('2024-01-31', '2024-02-29'), [0, 1, 0]);
+  assert.deepEqual(ymd('2023-01-31', '2023-03-01'), [0, 1, 1]);
+  // A 29 February birthday turns a year old on 28 February in common years and on 29 February in leap years.
+  assert.deepEqual(ymd('2000-02-29', '2001-02-27'), [0, 11, 29]);
+  assert.deepEqual(ymd('2000-02-29', '2001-02-28'), [1, 0, 0]);
+  assert.deepEqual(ymd('2000-02-29', '2024-02-29'), [24, 0, 0]);
+  assert.deepEqual(ymd('2000-02-29', '2023-03-01'), [23, 0, 1]);
+  // One day before a birthday, across a leap February: 2024 February has 29 days.
+  assert.deepEqual(ymd('2000-03-10', '2024-03-09'), [23, 11, 28]);
+  assert.deepEqual(ymd('2000-03-10', '2023-03-09'), [22, 11, 27]);
+  // Same day, and year boundaries.
+  assert.deepEqual(ymd('2024-05-05', '2024-05-05'), [0, 0, 0]);
+  assert.deepEqual(ymd('1999-12-31', '2000-01-01'), [0, 0, 1]);
+  assert.deepEqual(ymd('1999-12-31', '2000-12-31'), [1, 0, 0]);
+});
+
+test('calendarDifference is exact and maximal for every pair in a wide sample (property check)', () => {
+  const addMonths = (x: { year: number; month: number; day: number }, n: number) => {
+    const total = x.year * 12 + (x.month - 1) + n;
+    const year = Math.floor(total / 12);
+    const month = (total % 12) + 1;
+    return { year, month, day: Math.min(x.day, daysInMonth(year, month)) };
+  };
+  const base = Date.UTC(1996, 0, 1);
+  let checked = 0;
+  for (let i = 0; i < 1400; i += 7) {
+    for (let j = i; j < i + 1500; j += 11) {
+      const a = new Date(base + i * 86_400_000);
+      const b = new Date(base + j * 86_400_000);
+      const from = { year: a.getUTCFullYear(), month: a.getUTCMonth() + 1, day: a.getUTCDate() };
+      const to = { year: b.getUTCFullYear(), month: b.getUTCMonth() + 1, day: b.getUTCDate() };
+      const r = calendarDifference(from, to);
+      const months = r.years * 12 + r.months;
+      const anchor = addMonths(from, months);
+      assert.ok(compareDates(anchor, to) <= 0, 'anchor must not pass the end date');
+      assert.ok(compareDates(addMonths(from, months + 1), to) > 0, 'one more month must pass the end date (maximal)');
+      assert.ok(r.days >= 0 && r.days < 32, 'leftover days stay below a month');
+      assert.equal(Math.round((Date.UTC(to.year, to.month - 1, to.day) - Date.UTC(anchor.year, anchor.month - 1, anchor.day)) / 86_400_000), r.days);
+      checked++;
+    }
+  }
+  assert.ok(checked > 10_000);
 });

@@ -5,6 +5,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { LucideCheck, LucideCopy } from '../icons/lucide-icons';
 import { BreadcrumbsComponent } from './breadcrumbs.component';
 import { SeoGuideComponent } from './seo-content.component';
+import { GUIDE_EXTRAS } from './priority-guides';
 import { UTILITY_SEO_PAGES } from './utility-seo-content';
 
 /**
@@ -40,7 +41,11 @@ export class UtilityShellComponent implements OnInit {
   readonly note = input<string>('Everything on this page runs in your browser. Nothing you type is uploaded or stored.');
 
   readonly tool = computed(() => TOOL_CATALOG.find((t) => t.slug === this.slug()));
-  readonly guide = computed(() => UTILITY_SEO_PAGES[this.tool()?.route ?? ''] ?? null);
+  readonly guide = computed(() => {
+    const route = this.tool()?.route ?? '';
+    const base = UTILITY_SEO_PAGES[route];
+    return base ? { ...base, ...GUIDE_EXTRAS[route] } : null;
+  });
   readonly subtitle = computed(() => this.lead() || this.tool()?.shortDescription || '');
 
   ngOnInit(): void {

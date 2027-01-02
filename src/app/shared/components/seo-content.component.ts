@@ -1,5 +1,6 @@
 import { Component, DestroyRef, OnInit, effect, inject, input, signal } from '@angular/core';
 import { SeoService } from '../../core/services/seo.service';
+import { PRIORITY_GUIDES } from './priority-guides';
 import { landingGuideForPath } from '../../features/government-tools/landing-guides';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -410,6 +411,6 @@ export class SeoContentComponent implements OnInit {
 
   private getPage(url: string): SeoContentPage | null {
     const path = url.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
-    return PAGES[path] ?? landingGuideForPath(path);
+    return PRIORITY_GUIDES[path] ?? PAGES[path] ?? landingGuideForPath(path);
   }
 }

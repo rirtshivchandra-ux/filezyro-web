@@ -46,14 +46,41 @@ test.describe('everyday utility tools', () => {
     await expect(page.getByText('not a valid number')).toBeVisible();
   });
 
-  test('age calculator gives exact age and rejects a future birth date', async ({ page }) => {
+  test('age calculator takes DD/MM/YYYY, gives exact age and explains bad dates', async ({ page }) => {
     await open(page, '/age-calculator');
-    await page.getByLabel('Date of birth').fill('2000-01-01');
-    await page.getByLabel(/Age at date/).fill('2024-03-10');
+    await page.getByLabel('Date of birth').fill('01/01/2000');
+    await page.getByLabel(/Age at date/).fill('10/03/2024');
     await expect(page.getByText('24 years, 2 months, 9 days')).toBeVisible();
     await expect(page.getByText('Saturday')).toBeVisible();
-    await page.getByLabel('Date of birth').fill('2030-01-01');
-    await expect(page.getByText('must not be after')).toBeVisible();
+    await expect(page.getByText('Born on 01/01/2000')).toBeVisible();
+    await expect(page.getByText(/Next birthday: 01\/01\/2025/)).toBeVisible();
+
+    // Day and month are not swapped: 03/04/2020 is 3 April.
+    await page.getByLabel('Date of birth').fill('03/04/2020');
+    await page.getByLabel(/Age at date/).fill('03/04/2021');
+    await expect(page.getByText('1 year, 0 months, 0 days')).toBeVisible();
+
+    // Impossible and future dates get a reason, not a blank result.
+    await page.getByLabel('Date of birth').fill('29/02/2023');
+    await expect(page.getByRole('alert')).toContainText('no 29 February in 2023');
+    await page.getByLabel('Date of birth').fill('31/04/2024');
+    await expect(page.getByRole('alert')).toContainText('April 2024 has 30 days');
+    await page.getByLabel('Date of birth').fill('2000-01-01');
+    await expect(page.getByRole('alert')).toContainText('DD/MM/YYYY');
+    await page.getByLabel(/Age at date/).fill('');
+    await page.getByLabel('Date of birth').fill('01/01/2999');
+    await expect(page.getByRole('alert')).toContainText('cannot be in the future');
+  });
+
+  test('age calculator handles a 29 February birthday and tidies typed digits', async ({ page }) => {
+    await open(page, '/age-calculator');
+    await page.getByLabel('Date of birth').fill('29022000');
+    await page.getByLabel('Date of birth').blur();
+    await expect(page.getByLabel('Date of birth')).toHaveValue('29/02/2000');
+    await page.getByLabel(/Age at date/).fill('28/02/2023');
+    await expect(page.getByText('23 years, 0 months, 0 days')).toBeVisible();
+    await page.getByLabel(/Age at date/).fill('27/02/2023');
+    await expect(page.getByText('22 years, 11 months, 29 days')).toBeVisible();
   });
 
   test('unit converter converts, swaps and handles temperature', async ({ page }) => {
