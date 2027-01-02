@@ -20,6 +20,30 @@ const routePattern = config.match(/name="Serve prerendered[\s\S]*?match url="([^
 if (!routePattern) throw new Error('web.config has no "Serve prerendered Angular routes" rule');
 const routeRe = new RegExp(routePattern);
 
+// Apply the same response headers Cloudflare would, from the built _headers file (rules: a path pattern line,
+// then indented "Name: value" lines; "*" matches anything; matching rules for the same header are joined).
+const headerRules = [];
+const headersFile = path.join(root, '_headers');
+if (fs.existsSync(headersFile)) {
+  let rule = null;
+  for (const line of fs.readFileSync(headersFile, 'utf8').split(/\r?\n/)) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) {
+      const escaped = line.trim().replace(/[.+?^${}()|[\]\\]/g, (c) => '\\' + c).replace(/\*/g, '.*');
+      rule = { re: new RegExp('^' + escaped + '$'), headers: [] };
+      headerRules.push(rule);
+    } else if (rule && line.includes(':')) {
+      const i = line.indexOf(':');
+      rule.headers.push([line.slice(0, i).trim(), line.slice(i + 1).trim()]);
+    }
+  }
+}
+function extraHeaders(urlPath) {
+  const out = {};
+  for (const r of headerRules) if (r.re.test(urlPath)) for (const [k, v] of r.headers) out[k] = out[k] ? out[k] + ', ' + v : v;
+  return out;
+}
+
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
 
 http
@@ -44,11 +68,11 @@ http
       if (candidate.startsWith(root) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) file = path.relative(root, candidate);
     }
     if (!file) {
-      res.writeHead(404, { 'content-type': types['.html'] });
+      res.writeHead(404, { 'content-type': types['.html'], ...extraHeaders(url) });
       res.end(fs.readFileSync(path.join(root, '404.html')));
       return;
     }
-    res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
+    res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream', ...extraHeaders(url) });
     fs.createReadStream(path.join(root, file)).pipe(res);
   })
   .listen(port, () => console.log(`Static server on http://localhost:${port}`));

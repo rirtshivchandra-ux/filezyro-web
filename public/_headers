@@ -7,6 +7,11 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  # Placeholders are filled in by scripts/write-web-runtime-config.mjs after the build: the API origin (if the
+  # API is on another host) and Google Analytics hosts (only when a GA4 id is configured).
+  # 'unsafe-inline' scripts are needed for Angular's prerendered event-replay and critical-CSS loader; origins
+  # are still restricted to this site (plus the listed hosts), and objects, frames and base tags are locked down.
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'__CSP_SCRIPT__; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:__CSP_IMG__; font-src 'self' data:; connect-src 'self' https://api.frankfurter.dev__CSP_CONNECT__; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 
 # Angular emits these with a hash in the file name, so a changed file always gets a new URL.
 /chunk-*

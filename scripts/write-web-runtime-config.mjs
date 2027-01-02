@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,3 +46,18 @@ const version = {
 };
 writeFileSync(path.join(path.dirname(outputPath), 'version.json'), JSON.stringify(version, null, 2) + '\n', 'utf8');
 console.log(`Wrote version.json (${version.version}+${commit}, ${version.builtAt}).`);
+
+// Fill the Content-Security-Policy placeholders in the built _headers file.
+const headersPath = path.join(path.dirname(outputPath), '_headers');
+if (existsSync(headersPath)) {
+  const apiOrigin = apiBaseUrl && /^https?:\/\//.test(apiBaseUrl) ? new URL(apiBaseUrl).origin : '';
+  const ga = measurementId ? true : false;
+  const fill = {
+    __CSP_SCRIPT__: ga ? ' https://www.googletagmanager.com' : '',
+    __CSP_IMG__: ga ? ' https://www.google-analytics.com https://*.google-analytics.com' : '',
+    __CSP_CONNECT__: (apiOrigin ? ' ' + apiOrigin : '') + (ga ? ' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : ''),
+  };
+  let text = readFileSync(headersPath, 'utf8');
+  for (const [key, value] of Object.entries(fill)) text = text.split(key).join(value);
+  writeFileSync(headersPath, text, 'utf8');
+}
