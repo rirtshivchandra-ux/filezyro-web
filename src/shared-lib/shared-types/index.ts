@@ -186,6 +186,23 @@ export interface GovernmentDocumentPreset {
   sourceUrl: string;
   lastVerifiedDate: string;
   verificationNote: string;
+  /**
+   * 'verified': the size and format values were read in the official notice at sourceUrl on lastVerifiedDate
+   * (verificationNote says if any part, such as pixel size, is not stated there).
+   * 'reference': not confirmed in an official source; a starting point only.
+   */
+  verificationStatus: 'verified' | 'reference';
+  /** Title of the notice or bulletin the values were read in. */
+  notificationTitle?: string;
+  /** Exam or notification year the values apply to. */
+  examYear?: string;
+  /**
+   * Photo capture rule in the notice. 'capture-only': the form takes a live webcam photo and no photo file is
+   * uploaded. 'upload-and-capture': upload this file and also capture a live photo in the form.
+   */
+  liveCapture?: 'capture-only' | 'upload-and-capture';
+  /** Background requirement as the notice words it, e.g. "white" or "light-coloured, preferably white". */
+  backgroundRequirement?: string;
 }
 
 export interface SmartAssistantExtractedSettings {

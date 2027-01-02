@@ -31,6 +31,12 @@
 /pdf.worker.min.mjs
   Cache-Control: public, max-age=86400
 
+# AI background removal: model and runtime. The browser also keeps the model in Cache Storage.
+/models/*
+  Cache-Control: public, max-age=2592000
+/ort/*
+  Cache-Control: public, max-age=604800
+
 /sitemap.xml
   Cache-Control: public, max-age=3600
 /robots.txt

@@ -3,10 +3,19 @@
   "name": "filezyro-web",
   "compatibility_date": "2026-12-17",
   "observability": { "enabled": true },
+  // Only /api/* runs the Worker (worker/index.js), which forwards it to the NestJS server named by the
+  // API_ORIGIN setting. Every other path is served straight from static assets, exactly as before.
+  // Set before deploying (dashboard → Settings → Variables and Secrets, or `wrangler secret put`):
+  //   API_ORIGIN           https://<existing NestJS host>   (no path)
+  //   PROXY_SHARED_SECRET  32+ random characters, same value as the API's PROXY_SHARED_SECRET
+  // Without API_ORIGIN, /api/* answers 503 JSON and browser-only tools keep working.
+  "main": "worker/index.js",
   // Static prerendered site: every route is a folder with index.html. Unknown paths get a real 404 (404.html).
   "assets": {
     "directory": "dist/web/browser",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "drop-trailing-slash"
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": ["/api/*"]
   }
 }

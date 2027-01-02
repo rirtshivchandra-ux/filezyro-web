@@ -171,6 +171,54 @@ export const PRIORITY_GUIDES: Record<string, SeoContentPage> = {
     ],
   },
 
+  '/exam-form-ready-pack': {
+    heading: 'Exam form photo and signature, ready to upload',
+    intro:
+      'Pick your exam, add a photo and a signature, and FileZyro produces both files at the size the form lists, then checks each one: pixel dimensions, that it really is a JPEG, and that the file size is inside the KB range. You see a pass or a clear reason for each check before you download.',
+    steps: ['Choose your exam, or “Other exam” to type the sizes from your notification.', 'Add a front-facing photo and a photo or scan of your signature.', 'Optionally tick “Make the photo background white with AI”.', 'Press Make my files, read the checks, and download each file or both as a ZIP.'],
+    formatsHeading: 'What it checks',
+    formats: 'Dimensions in pixels (cm and mm presets are converted at the preset DPI), file type read from the file itself, and the minimum and maximum KB. Input: JPEG, PNG or WebP. Output: JPEG.',
+    useCases: 'SSC, UPSC, IBPS, JEE, NEET, railway, Bihar D.El.Ed, PAN and passport forms, or any form whose sizes you enter yourself.',
+    privacy: 'Sizing uses FileZyro’s server: the photo and signature are sent over HTTPS, processed in memory and not saved. The optional white-background step runs in your browser with an AI model downloaded from FileZyro; that step uploads nothing.',
+    benefits: ['Both files in one step, with a pass or fail per requirement.', 'Optional AI white background, done on your device.', 'Individual downloads or one ZIP.'],
+    limitations: ['Sizes are reference values unless marked verified with a source; always confirm them in your notification.', 'Some exams (for example recent SSC and RRB cycles) capture a live photo at the time of applying or at the centre; an uploaded photo may not be accepted there.', 'It cannot judge content rules such as face visibility, spectacles or signature style.'],
+    faqs: [
+      { question: 'What does “Meets requirement” mean?', answer: 'The downloaded file was measured after processing: its pixel size, file type and KB size match the values shown for your exam. It does not mean the exam body has approved it.' },
+      { question: 'My exam is not listed. Can I still use it?', answer: 'Yes. Choose “Other exam (enter sizes)” and type the width, height and KB limits from your notification for both files.' },
+      { question: 'Is the AI background removal accurate?', answer: 'It works best with one person against a fairly plain background. Check the preview; hair and edges can be softened. Untick the option if the result is not good and use a photo taken against a white wall instead.' },
+    ],
+    related: [
+      { label: 'AI background remover', path: '/remove-background' },
+      { label: 'Passport and exam photo maker', path: '/passport-photo-maker' },
+      { label: 'Signature resizer', path: '/signature-resizer' },
+      { label: 'Compress an image to 20 KB', path: '/compress-image-to-20kb' },
+    ],
+  },
+
+  '/remove-background': {
+    heading: 'Remove the background from a photo with AI, in your browser',
+    intro:
+      'Add a photo and FileZyro’s AI model (U²-Netp) finds the main subject and removes everything else. Keep a transparent background or replace it with white, blue or any colour, compare before and after with the slider, and download.',
+    steps: ['Add one or more JPEG, PNG or WebP photos (up to 10).', 'Choose white, transparent, blue or a custom colour.', 'Press Remove background. The first run downloads the model; later runs are faster.', 'Drag the slider to compare, then download a file or all of them as a ZIP.'],
+    formatsHeading: 'Output',
+    formats: 'Transparent background: PNG. Coloured background: high-quality JPEG. Large photos are scaled to at most 2000 pixels on the longest side.',
+    useCases: 'White backgrounds for ID, exam and job-application photos; product photos; profile pictures; cut-outs for documents and slides.',
+    privacy: 'The AI runs in your browser with ONNX Runtime Web. The model (about 4.6 MB) and runtime (about 15 MB) are downloaded from FileZyro once and cached; your photos are never uploaded.',
+    benefits: ['Free, with no upload and no account.', 'White, transparent, blue or any colour.', 'Model cached after the first use.'],
+    limitations: ['Best with one clear subject; busy scenes, fine hair and glass may need a cleaner photo.', 'The model works at 320 × 320 internally, so edges are smooth rather than pixel-perfect.', 'Needs WebAssembly and about 2 GB of device memory; very old phones are told so instead of crashing.'],
+    faqs: [
+      { question: 'Is my photo uploaded?', answer: 'No. The model is downloaded to your browser and runs there; you can check in your browser’s network panel that no photo is sent.' },
+      { question: 'Why is the first run slower?', answer: 'Your browser downloads the AI model and its runtime once (about 20 MB). They are kept in the browser cache, so later photos process in a second or two.' },
+      { question: 'Can I use it for a passport or exam photo?', answer: 'Yes: choose white, then size the photo with the passport photo maker or the Exam Form Ready Pack. Check your form’s rules on background colour.' },
+    ],
+    related: [
+      { label: 'Exam Form Ready Pack', path: '/exam-form-ready-pack' },
+      { label: 'Passport and exam photo maker', path: '/passport-photo-maker' },
+      { label: 'Compress an image', path: '/image-compressor' },
+      { label: 'Crop and edit an image', path: '/crop-image' },
+    ],
+  },
+
   '/passport-photo-maker': {
     heading: 'Make a passport or exam photo to size',
     intro:
@@ -184,7 +232,7 @@ export const PRIORITY_GUIDES: Record<string, SeoContentPage> = {
     limitations: ['It resizes and crops; it does not retouch, change your face or change the background content.', 'Presets are reference values, and a portal can still reject a file. Some exams now require a live photo instead of an upload.', 'Needs the server to be reachable.'],
     faqs: [
       { question: 'Are the exam sizes official?', answer: 'They are reference values based on published guidance and are not official. Requirements change between notifications, so confirm yours before uploading.' },
-      { question: 'Can it change the background to white?', answer: 'It pads or fills with the background colour you set, but it does not cut a person out of a busy background. Use a plain background when you take the photo.' },
+      { question: 'Can it change the background to white?', answer: 'This tool pads or fills with the colour you set but does not cut a person out of a busy background. Use the AI background remover (or the Exam Form Ready Pack option) first, then size the photo here.' },
       { question: 'What if my exam is not listed?', answer: 'Choose Custom and enter the width, height, DPI and KB limits from your notification.' },
     ],
     related: [

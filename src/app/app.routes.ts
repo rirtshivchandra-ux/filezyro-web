@@ -98,6 +98,16 @@ export const routes: Routes = [
       import('./features/pdf-tools/merge-pdf.component').then((m) => m.MergePdfComponent),
   },
   {
+    path: 'exam-form-ready-pack',
+    loadComponent: () =>
+      import('./features/government-tools/exam-form-pack.component').then((m) => m.ExamFormPackComponent),
+  },
+  {
+    path: 'remove-background',
+    loadComponent: () =>
+      import('./features/image-tools/remove-background.component').then((m) => m.RemoveBackgroundComponent),
+  },
+  {
     path: 'compress-pdf',
     loadComponent: () =>
       import('./features/pdf-tools/compress-pdf.component').then((m) => m.CompressPdfComponent),

@@ -17,7 +17,7 @@
     "package:web": "node scripts/package-web.mjs",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "test": "pnpm test:shared && ng test --watch=false",
-    "test:shared": "pnpm build:shared && node --test .shared-build/processing-core/*.test.js",
+    "test:shared": "pnpm build:shared && node --test .shared-build/processing-core/*.test.js worker/*.test.mjs",
     "test:e2e": "playwright test",
     "serve": "node scripts/serve-static.mjs",
     "seo:audit": "node scripts/seo-audit.mjs"
@@ -37,6 +37,7 @@
     "gsap": "^3.15.1",
     "jszip": "^3.10.1",
     "mammoth": "^1.13.1",
+    "onnxruntime-web": "^1.31.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4",

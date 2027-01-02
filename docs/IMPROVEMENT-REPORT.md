@@ -82,19 +82,19 @@ Manually checked against the running API: non-image renamed `.jpg` → 400 `INVA
 
 ## 8. Remaining issues and manual actions
 
-1. ~~Contact details~~ Done: email and phone supplied by the owner are published (see `SITE_CONTACT` in `processing-core/site-pages.ts`). Confirm you want both public; the phone is assumed to be +91.
-2. **Legal review:** privacy policy and terms are factual descriptions of how the tools behave, not legal advice. Add governing law / jurisdiction and a grievance contact if you need them.
-3. **Exam presets are reference values, not verified.** Confirm each against the current official notice before relying on it; BPSC, BSEB and railway photo pages deliberately give no numbers.
+1. ~~Contact details~~ Done: email and phone supplied by the owner are published (see `SITE_CONTACT` in `processing-core/site-pages.ts`). The +91 country code was confirmed by the owner on 2 Jan 2027.
+2. **Legal review:** privacy policy and terms describe how the tools actually behave (checked against the code), but they are not legal advice. Terms now name **India as the governing law, proposed and pending owner confirmation and legal review**. No court is named: confirm the jurisdiction (city/state courts) and add it in `site-page-content.ts` (section `law`) before publishing. Consider a grievance officer contact if your legal review asks for one.
+3. **Exam presets:** 12 are now marked *Checked in official notice* (the notice PDF and year are shown); the rest are labelled *Reference values*. See section 11. Still unverified: RRB, Bihar D.El.Ed, UTIITSL PAN, domestic passport KB limit, Voter ID, and the UPSC OTR pixel sizes. Re-check each preset when a new notification is published.
 4. **Hindi covers the interface only.** Tool names and descriptions, SEO guides, page titles, engine progress messages and some tool-specific settings labels are English. There are no `/hi/` URLs or hreflang tags, so Hindi is not separately indexable.
 5. ~~Initial bundle~~ Reduced to 580 kB; see section 6.
 6. **Content-Security-Policy** is in `_headers` and tested, but it keeps `'unsafe-inline'` for scripts (Angular's prerendered event-replay and CSS loader are inline). Check it in a browser on the live domain, and if you add a new third-party script or API host, add it to `public/_headers`. IIS gets no cache or CSP headers (Cloudflare only). No deletion claims are made because uploads are never written to disk.
-7. **API in production:** needs a host, `FILEZYRO_API_BASE_URL` for the web build, `CORS_ORIGINS`, and a Cloudflare route for `/api/*`. Rate limiting is in memory per instance.
+7. **API in production:** `https://filezyro.com/api/*` is now forwarded by `worker/index.js` to the existing NestJS host, so leave `FILEZYRO_API_BASE_URL` empty (same origin). Set the Worker's `API_ORIGIN` and `PROXY_SHARED_SECRET`, and the same secret in the API's `.env`. Rate limiting is in memory per API instance.
 8. **Branches** `feat/json-tree-fullscreen`, `fix/page-numbers-clarity`, `feat/3d-landing-new-logo`, `feat/seo-pages-presets-i18n` are stacked and unmerged; the last contains all earlier work.
 
 ## 9. Google Search Console
 
 1. Add `https://filezyro.com` as a Domain property (DNS TXT) or URL-prefix property (the `google47a4cb4afccbd70c.html` file is already in `public/`).
-2. After deploying, open Sitemaps and submit `https://filezyro.com/sitemap.xml`. It should report 71 discovered URLs.
+2. After deploying, open Sitemaps and submit `https://filezyro.com/sitemap.xml`. It should report 73 discovered URLs.
 3. URL Inspection → test live URL for `/`, `/about`, `/privacy-policy`, `/compress-pdf`, `/ssc-photo-resizer`; confirm "URL is available to Google" and the user-declared canonical equals the Google-selected one. Request indexing for these.
 4. Pages → check "Crawled, currently not indexed", "Duplicate" and "Soft 404" after a week; expect none from this change set.
 5. Enhancements → confirm Breadcrumbs and FAQ items parse without errors.
@@ -103,11 +103,67 @@ Manually checked against the running API: non-image renamed `.jpg` → 400 `INVA
 ## 10. Production deployment checklist (do not deploy without approval)
 
 - [ ] Review and merge the stacked branches (web and API) via pull requests.
-- [ ] Set build env: `FILEZYRO_API_BASE_URL` (its origin is added to the CSP automatically) and the GA4 id (optional; its hosts are added to the CSP only when set).
+- [ ] Set build env: the GA4 id (optional; its hosts are added to the CSP only when set). Leave `FILEZYRO_API_BASE_URL` empty so the site uses the same-origin `/api` proxy.
+- [ ] Cloudflare Worker settings: `API_ORIGIN` = the existing NestJS host (https, no path); secret `PROXY_SHARED_SECRET` (32+ random characters). API `.env`: the same `PROXY_SHARED_SECRET`. Then `curl https://filezyro.com/api/v1/health` must return 200.
 - [ ] `pnpm build` then `pnpm seo:audit` (must pass) and `pnpm test:shared`.
 - [ ] Start API (`MAX_CONCURRENT_JOBS`, `CORS_ORIGINS`, `SHARP_CACHE_MB`), run the Playwright suite against it.
-- [ ] Deploy `dist/web/browser` to Cloudflare; confirm `_headers` took effect (`curl -I` a `chunk-*.js`: `immutable`; `/`: has `content-security-policy`, no long cache).
+- [ ] Deploy with `wrangler deploy` (Worker + `dist/web/browser` assets); confirm `_headers` took effect (`curl -I` a `chunk-*.js`: `immutable`; `/`: has `content-security-policy`, no long cache).
 - [ ] Confirm `www` → apex 301 and HTTP → HTTPS.
 - [ ] Spot check `/`, a tool, an exam page, `/privacy-policy`, 404, and Hindi switch on a phone.
 - [ ] Submit sitemap in Search Console; run PageSpeed Insights on three URLs.
 - [ ] Keep the previous build for rollback.
+
+## 11. Round 3: verified presets, AI background removal, Exam Form Ready Pack, /api proxy (2 Jan 2027)
+
+**Exam presets (both repos, `presets.ts`):** every preset now has `verificationStatus` (`verified` or `reference`), plus `notificationTitle`, `examYear`, `liveCapture` and `backgroundRequirement` where the notice gives them. Values were read in the official PDFs on 2 Jan 2027:
+
+| Preset | Official values | Source |
+|---|---|---|
+| SSC signature | 6.0 × 2.0 cm, JPEG 10–20 KB | SSC CGL 2026 notice, para 9.6 |
+| SSC photo | live capture in the form, no photo file (preset kept as *reference*) | CGL 2026, para 9.4 |
+| UPSC photo / signature | JPG 20–300 KB, plus a live photo; CSE needs a triple signature | ESE 2027 notice; CSE 2026 notice |
+| IBPS photo / signature | 200 × 230 px 20–50 KB, plus a live photo / 140 × 60 px 10–20 KB | CRP CSA-XVI |
+| NEET photo / signature | 10–200 KB, white background, plus a live photo / 10–100 KB | NEET (UG) 2026 bulletin |
+| JEE photo / signature | 10–200 KB (was 300), white background / 10–100 KB (was 50) | JEE (Main) 2027 bulletin |
+| BPSC signature (new) | Hindi and English, JPG ≤ 15 KB, 220 × 100 px; photo is live webcam capture | 72nd CCE advert, p. 10 (p. 11 contradicts; flagged on the page) |
+| PAN (Protean) photo / signature | 2.5 × 3.5 cm ≤ 20 KB / 4.5 × 2 cm ≤ 10 KB, 200 DPI | Protean instructions page |
+
+The UI shows *Checked in official notice* or *Reference values*, the notice link, the year, the check date, live-capture and background rules (translated to Hindi). A unit test fails if a `verified` preset links only a home page.
+
+**AI background removal (`/remove-background`):**
+- U²-Netp (4.4 MB ONNX) runs in the browser with ONNX Runtime Web (wasm, 1 thread). Both are self-hosted under `/models` and `/ort`. No API, no Python, no extra hosting.
+- Backgrounds: transparent, white, blue or a custom colour, with a before/after slider and ZIP download.
+- Loading: the model is lazy-loaded, kept in Cache Storage, and the session is reused. Devices below about 2 GB of memory, or without WebAssembly, get a clear message.
+- Speed (local): first run about 3–3.7 s including the download, then about 2.2–2.9 s.
+- Licence: U-2-Net repository Apache-2.0; rembg conversion MIT. The weights have no separate licence statement (see `public/models/NOTICE.txt`).
+
+**Exam Form Ready Pack (`/exam-form-ready-pack`):**
+- 10 exams plus custom sizes. The optional AI white background runs in the browser, then the server resizes and compresses.
+- Each output is **measured** (pixel size ±1 px, real format from the file's magic bytes, KB range) and shown pass or fail with the required value.
+- Individual and ZIP downloads, Hindi labels, fits a 375 px screen.
+- SSC and BPSC show a live-photo note and make only the signature.
+
+**Production API routing:** `worker/index.js` and `wrangler.jsonc`:
+- `run_worker_first: ["/api/*"]`; every other path is served from static assets as before.
+- Forwards method, path, query and the streamed body. Strips cookies and spoofable forwarding headers. Sends the visitor IP with a shared secret, which the API trusts only when it matches (timing-safe; `client-ip.ts`), so rate limiting stays per visitor.
+- JSON errors: 503 if not configured, 502 if unreachable, 504 on timeout after 120 s.
+- Tested with unit tests, against the live local API, and under `wrangler dev` (pages, 404, health, upload, CSP).
+
+**Legal pages:**
+- Privacy now covers in-browser AI processing, the cached model, the pack's server step, and the exact analytics events and GA cookies (only after consent).
+- Terms add AI output to "no warranty" and add the proposed governing law.
+
+**Tests:**
+
+| Suite | Result |
+|---|---|
+| `test:shared` (includes 6 Worker tests) | 97/97 |
+| `ng test` | 18/18 |
+| Playwright (desktop and phone, under the production CSP, against the API) | 225/225 |
+| API jest | 12/12 |
+| `seo:audit` | 73 URLs, 2,323 links, all pass |
+| `wrangler deploy --dry-run` | OK |
+
+Initial bundle is 591.5 kB (budget warning at 600 kB).
+
+**Known limitation:** IBPS asks for a 140 × 60 px signature of at least 10 KB. A JPEG that small is usually 2–5 KB, so the pack reports the minimum-KB check as failed rather than hiding it. The notice calls the pixel size "preferred", so a slightly larger custom size is the practical fix.

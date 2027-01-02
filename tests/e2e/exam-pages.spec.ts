@@ -34,8 +34,21 @@ test.describe('exam landing pages', () => {
     await expect(page.getByLabel('Max KB')).toHaveValue('50');
     const info = page.getByTestId('preset-info');
     await expect(info).toContainText('Reference values');
-    await expect(info).toContainText('Not an official rule');
+    await expect(info).toContainText('Not confirmed in an official source');
+    await expect(info).toContainText('captured live in the form');
     await expect(page.locator('main')).not.toContainText(/\bverified\b/i);
+  });
+
+  test('a preset read in an official notice is labelled so, with its source, year and values', async ({ page }) => {
+    await open(page, '/bpsc-signature-resizer');
+    await expect(page.getByLabel('Signature Preset')).toHaveValue('bpsc-signature');
+    await expect(page.locator('#sigMax')).toHaveValue('15');
+    const info = page.getByTestId('preset-info');
+    await expect(info).toHaveAttribute('data-status', 'verified');
+    await expect(info.getByTestId('preset-status')).toHaveText('Checked in official notice');
+    await expect(info).toContainText('220 × 100 px');
+    await expect(info).toContainText('Year: 2026');
+    await expect(info.getByRole('link')).toHaveAttribute('href', /bpsc\.bihar\.gov\.in/);
   });
 
   test('a body without a reliable preset opens in custom mode and states no size', async ({ page }) => {
@@ -92,7 +105,7 @@ test.describe('exam landing pages', () => {
     expect(Math.abs((meta.height ?? 0) - 531)).toBeLessThanOrEqual(2); // 4.5 cm at 300 DPI
   });
 
-  test('SSC signature: comes back 4 x 2 cm at 300 DPI and within 10-20 KB', async ({ page }) => {
+  test('SSC signature: comes back 6 x 2 cm at 200 DPI (CGL 2026 notice) and within 10-20 KB', async ({ page }) => {
     const src = await noisyJpeg(1500, 800);
     await open(page, '/ssc-signature-resizer');
     await page.locator('input[type=file]').first().setInputFiles({ name: 'sign.jpg', mimeType: 'image/jpeg', buffer: src });
@@ -104,7 +117,7 @@ test.describe('exam landing pages', () => {
     expect(out.length).toBeLessThanOrEqual(20 * 1024);
     expect(out.length).toBeGreaterThanOrEqual(10 * 1024);
     expect(Math.abs((meta.width ?? 0) - 472)).toBeLessThanOrEqual(2);
-    expect(Math.abs((meta.height ?? 0) - 236)).toBeLessThanOrEqual(2);
+    expect(Math.abs((meta.height ?? 0) - 157)).toBeLessThanOrEqual(2);
   });
 
   test('a non-image file is rejected by the server tool with a readable message', async ({ page }) => {
