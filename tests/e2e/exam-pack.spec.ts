@@ -28,13 +28,14 @@ async function signature(): Promise<Buffer> {
 test.describe('Exam Form Ready Pack', () => {
   test.setTimeout(180_000);
 
-  test('SSC: both files are produced, measured and pass; single and ZIP downloads work', async ({ page }) => {
+  test('JEE Main: both files are produced, measured and pass; single and ZIP downloads work', async ({ page }) => {
     await open(page, '/exam-form-ready-pack');
     await expect(page.getByRole('heading', { level: 1, name: 'Exam Form Ready Pack' })).toBeVisible();
-    await page.getByLabel('Exam or form').selectOption('ssc');
+    await page.getByLabel('Exam or form').selectOption('jee');
     await expect(page.getByTestId('preset-info')).toHaveCount(2);
-    const inputs = page.locator('input[type=file]');
-    await inputs.nth(0).setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: await photo() });
+    await expect(page.getByTestId('preset-status').first()).toHaveText('Checked in official notice');
+    await expect(page.getByTestId('preset-info').first()).toContainText('Year: 2027');
+    await page.locator('input[type=file]').first().setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: await photo() });
     await page.locator('input[type=file]').first().setInputFiles({ name: 'sign.jpg', mimeType: 'image/jpeg', buffer: await signature() });
     await page.getByRole('button', { name: 'Make my files' }).click();
     await expect(page.getByTestId('pack-result-photo')).toBeVisible({ timeout: 60_000 });
@@ -42,18 +43,35 @@ test.describe('Exam Form Ready Pack', () => {
     await expect(page.getByTestId('pack-result-photo').locator('[data-ok="false"]')).toHaveCount(0);
     await expect(page.getByTestId('pack-result-signature').locator('[data-ok="false"]')).toHaveCount(0);
     await expect(page.getByTestId('pack-result-photo')).toContainText('413 × 531 px');
+    await expect(page.getByTestId('pack-result-signature')).toContainText('413 × 177 px');
 
     const [one] = await Promise.all([page.waitForEvent('download'), page.getByTestId('pack-result-photo').getByRole('button', { name: /Download/ }).click()]);
-    expect(one.suggestedFilename()).toBe('ssc-photo.jpg');
+    expect(one.suggestedFilename()).toBe('jee-photo.jpg');
     const meta = await sharp(await readFile((await one.path())!)).metadata();
     expect([meta.format, meta.width, meta.height]).toEqual(['jpeg', 413, 531]);
 
     const [zipDl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download All as ZIP' }).click()]);
     const zip = await JSZip.loadAsync(await readFile((await zipDl.path())!));
-    expect(Object.keys(zip.files).sort()).toEqual(['ssc-photo.jpg', 'ssc-signature.jpg']);
-    const sig = await zip.file('ssc-signature.jpg')!.async('nodebuffer');
+    expect(Object.keys(zip.files).sort()).toEqual(['jee-photo.jpg', 'jee-signature.jpg']);
+    const sig = await zip.file('jee-signature.jpg')!.async('nodebuffer');
     expect(sig.length / 1024).toBeGreaterThanOrEqual(10);
-    expect(sig.length / 1024).toBeLessThanOrEqual(20);
+    expect(sig.length / 1024).toBeLessThanOrEqual(100);
+  });
+
+  test('SSC CGL 2026: photo is live capture, so only the signature is made (6 × 2 cm, 10–20 KB)', async ({ page }) => {
+    await open(page, '/exam-form-ready-pack');
+    await page.getByLabel('Exam or form').selectOption('ssc');
+    await expect(page.getByTestId('pack-live-photo')).toContainText('takes your photo live');
+    await expect(page.getByTestId('preset-info')).toHaveCount(1);
+    await expect(page.locator('input[type=file]')).toHaveCount(1);
+    await expect(page.getByLabel(/Make the photo background white with AI/)).toHaveCount(0);
+    await page.locator('input[type=file]').first().setInputFiles({ name: 'sign.jpg', mimeType: 'image/jpeg', buffer: await signature() });
+    await page.getByRole('button', { name: 'Make my files' }).click();
+    const card = page.getByTestId('pack-result-signature');
+    await expect(card).toBeVisible({ timeout: 60_000 });
+    await expect(card).toContainText('472 × 157 px');
+    await expect(card.locator('[data-ok="false"]')).toHaveCount(0);
+    await expect(page.getByTestId('pack-result-photo')).toHaveCount(0);
   });
 
   test('custom sizes, a failing check is shown, AI white background runs first, Hindi labels', async ({ page }) => {

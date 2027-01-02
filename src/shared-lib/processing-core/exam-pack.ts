@@ -11,17 +11,20 @@ export interface ExamPack {
   name: string;
   photoPresetId?: string;
   signaturePresetId?: string;
+  /** The notice says the form captures the photo live with a camera, so there is no photo file to prepare. */
+  livePhoto?: boolean;
 }
 
 export const EXAM_PACKS: ExamPack[] = [
-  { id: 'ssc', name: 'SSC (CGL / CHSL / MTS)', photoPresetId: 'ssc-photo', signaturePresetId: 'ssc-signature' },
-  { id: 'upsc', name: 'UPSC (OTR / Civil Services)', photoPresetId: 'upsc-photo', signaturePresetId: 'upsc-signature' },
+  { id: 'ssc', name: 'SSC (CGL 2026)', signaturePresetId: 'ssc-signature', livePhoto: true },
+  { id: 'upsc', name: 'UPSC', photoPresetId: 'upsc-photo', signaturePresetId: 'upsc-signature' },
   { id: 'ibps', name: 'Banking (IBPS)', photoPresetId: 'ibps-photo', signaturePresetId: 'ibps-signature' },
+  { id: 'bpsc', name: 'BPSC (72nd CCE)', signaturePresetId: 'bpsc-signature', livePhoto: true },
   { id: 'jee', name: 'JEE Main', photoPresetId: 'jee-photo', signaturePresetId: 'jee-signature' },
-  { id: 'neet', name: 'NEET UG', photoPresetId: 'neet-photo' },
+  { id: 'neet', name: 'NEET UG', photoPresetId: 'neet-photo', signaturePresetId: 'neet-signature' },
   { id: 'rrb', name: 'Railway (RRB)', signaturePresetId: 'rrb-signature' },
   { id: 'bihar-deled', name: 'Bihar D.El.Ed', photoPresetId: 'bihar-deled-photo', signaturePresetId: 'bihar-deled-signature' },
-  { id: 'pan', name: 'PAN card (Protean / NSDL)', photoPresetId: 'pan-nsdl-photo', signaturePresetId: 'pan-signature' },
+  { id: 'pan', name: 'PAN card (Protean)', photoPresetId: 'pan-nsdl-photo', signaturePresetId: 'pan-signature' },
   { id: 'passport', name: 'Indian passport', photoPresetId: 'passport-india-photo' },
 ];
 

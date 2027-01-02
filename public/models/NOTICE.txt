@@ -1,6 +1,15 @@
-u2netp.onnx - U^2-Net (small) salient object detection model.
-Original work: Xuebin Qin et al., "U^2-Net: Going Deeper with Nested U-Structure for Salient Object Detection",
-https://github.com/xuebinqin/U-2-Net - released under the Apache License 2.0.
-ONNX export obtained from the rembg project release asset:
+u2netp.onnx - U^2-Net (small, "U2-Netp") salient object detection model.
+
+Original work: Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar R. Zaiane and Martin Jagersand,
+"U^2-Net: Going Deeper with Nested U-Structure for Salient Object Detection", Pattern Recognition 106, 2020.
+Source: https://github.com/xuebinqin/U-2-Net
+The repository is licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The pretrained weights are linked from that repository's README; they carry no separate licence statement
+and are used here on the basis that they are distributed with the Apache-2.0 repository.
+
+ONNX conversion: rembg project release asset (rembg is MIT licensed, Copyright (c) 2020 Daniel Gatis)
 https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+Size: 4,574,861 bytes
 SHA-256: 309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8
+
+The model file is unmodified. It runs only in the visitor's browser via ONNX Runtime Web (MIT licence).

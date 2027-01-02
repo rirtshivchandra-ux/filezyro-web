@@ -142,8 +142,9 @@ export const SITE_PAGE_CONTENT: Record<SitePageDefinition['id'], SitePageContent
           {
             kind: 'ul',
             items: [
-              'There are no user accounts and FileZyro sets no cookies of its own.',
+              'There are no user accounts and FileZyro sets no cookies of its own. Google Analytics sets its own cookies only if you allow analytics.',
               'Browser-only tools never upload your file.',
+              'AI background removal runs entirely in your browser. The photo is not uploaded; only the AI model file is downloaded from FileZyro.',
               'Server-assisted tools send the file you select to FileZyro’s server over HTTPS, process it in memory and return the result. The server does not write uploads to disk or keep them after the response.',
               'Analytics is off unless you choose to allow it.',
             ],
@@ -163,6 +164,21 @@ export const SITE_PAGE_CONTENT: Record<SitePageDefinition['id'], SitePageContent
         ],
       },
       {
+        id: 'ai',
+        heading: 'AI background removal',
+        blocks: [
+          {
+            kind: 'ul',
+            items: [
+              'The Remove Background tool and the optional white-background step in the Exam Form Ready Pack use an open-source segmentation model (U²-Netp) that runs in your browser with ONNX Runtime Web.',
+              'Your photo stays on your device for this step. No AI service or third party receives it, and FileZyro does not use your photos to train any model.',
+              'The model file (about 4.5 MB) and the runtime are downloaded from filezyro.com the first time you use the tool. The model is then kept in your browser’s Cache Storage so it does not download again. You can remove it by clearing this site’s data in your browser settings.',
+              'The result is an automatic estimate and can be imperfect around hair or low-contrast edges. Check it before you use it.',
+            ],
+          },
+        ],
+      },
+      {
         id: 'server',
         heading: 'What happens to files sent to the server',
         blocks: [
@@ -172,6 +188,7 @@ export const SITE_PAGE_CONTENT: Record<SitePageDefinition['id'], SitePageContent
               'Only the file or files you selected, plus the settings you chose (such as the target size), are sent.',
               'The file type is checked from the file’s actual contents, not just its name, and size, page and pixel limits are enforced.',
               'Processing happens in memory. The server does not save uploaded files to disk and nothing is kept after the response is sent. If processing fails, the request ends and the memory is released with it.',
+              'The Exam Form Ready Pack sends the photo and signature you select to the server to resize and compress them. If you turn on the AI white background, that step happens in your browser first, and the server receives the already-processed photo.',
               'Request logs do not include file contents. Standard operational details such as time, address and status code may be logged, and the server keeps a short-lived in-memory counter per IP address to limit abuse.',
               'Requests are rate limited, and processing jobs run through a concurrency limit to keep the service available.',
             ],
@@ -199,6 +216,7 @@ export const SITE_PAGE_CONTENT: Record<SitePageDefinition['id'], SitePageContent
               'Your analytics choice (allow or decline).',
               'Drafts in the resume builder and invoice generator, so you do not lose your work, and your best score in the typing test.',
               'A cached copy of currency rates for the currency converter, kept for the current browser session.',
+              'The AI background-removal model, in Cache Storage, once you have used that tool.',
             ],
           },
         ],
@@ -210,7 +228,7 @@ export const SITE_PAGE_CONTENT: Record<SitePageDefinition['id'], SitePageContent
           {
             kind: 'p',
             text:
-              'Where analytics is enabled on the site, FileZyro uses Google Analytics 4 to count page views and understand which tools are useful. It only loads after you choose “Allow analytics” under Analytics preferences in the page footer; until you do, no analytics script is loaded. You can change your choice there at any time. Google’s handling of analytics data is described in Google’s own privacy policy.',
+              'Where analytics is enabled on the site, FileZyro uses Google Analytics 4 to count page views and understand which tools are useful. It only loads after you choose “Allow analytics” under Analytics preferences in the page footer; until you do, no analytics script is loaded. You can change your choice there at any time. Once allowed, Google Analytics sets its own first-party cookies (such as _ga) to tell visits apart. Google signals and ad personalisation are turned off, and FileZyro sends only page views (path and page title) and tool events such as “processing started”, “succeeded”, “failed” or “download started” with the tool’s name, never file names or file contents. Google’s handling of analytics data is described in Google’s own privacy policy.',
           },
         ],
       },
@@ -319,7 +337,7 @@ export const SITE_PAGE_CONTENT: Record<SitePageDefinition['id'], SitePageContent
           {
             kind: 'p',
             text:
-              'The tools are provided “as is” and “as available”, without warranties of any kind. Output quality, including compression results and calculator figures, is not guaranteed. Calculators are for information only and are not financial, tax or legal advice.',
+              'The tools are provided “as is” and “as available”, without warranties of any kind. Output quality, including compression results, AI background removal and calculator figures, is not guaranteed. Calculators are for information only and are not financial, tax or legal advice.',
           },
         ],
       },
@@ -331,6 +349,20 @@ export const SITE_PAGE_CONTENT: Record<SitePageDefinition['id'], SitePageContent
             kind: 'p',
             text:
               'To the extent the law allows, FileZyro is not liable for any loss or damage arising from use of the site, including lost files, rejected applications or decisions made from calculator results.',
+          },
+        ],
+      },
+      {
+        // PENDING OWNER CONFIRMATION AND LEGAL REVIEW: India is the proposed governing law.
+        // No court is named on purpose: the owner must confirm the court jurisdiction
+        // (city/state) and add it here before this is published.
+        id: 'law',
+        heading: 'Governing law',
+        blocks: [
+          {
+            kind: 'p',
+            text:
+              'These terms are governed by the laws of India. If you have a concern, please contact FileZyro first so we can try to resolve it directly.',
           },
         ],
       },

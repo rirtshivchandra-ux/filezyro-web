@@ -83,7 +83,9 @@ interface CustomSpec {
               @if (signaturePreset(); as s) {
                 <app-preset-info [preset]="s" />
               }
-              @if (!photoPreset() || !signaturePreset()) {
+              @if (pack()?.livePhoto) {
+                <p class="rounded-[8px] border border-[var(--fs-border)] bg-[var(--fs-bg)] p-3 text-[12px] text-[var(--fs-text)]" data-testid="pack-live-photo">{{ 'pack.livePhoto' | t }}</p>
+              } @else if (!photoPreset() || !signaturePreset()) {
                 <p class="text-[12px] text-[var(--fs-text-muted)]">{{ 'pack.partial' | t }}</p>
               }
             }

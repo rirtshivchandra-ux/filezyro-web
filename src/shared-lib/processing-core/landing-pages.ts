@@ -29,7 +29,7 @@ export const EXAM_LANDING_PAGES: ExamLandingPage[] = [
   { id: 'upsc-photo', route: '/upsc-photo-resizer', tool: 'photo', exam: 'UPSC', body: 'Union Public Service Commission', presetId: 'upsc-photo' },
   { id: 'upsc-signature', route: '/upsc-signature-resizer', tool: 'signature', exam: 'UPSC', body: 'Union Public Service Commission', presetId: 'upsc-signature' },
   { id: 'bpsc-photo', route: '/bpsc-photo-resizer', tool: 'photo', exam: 'BPSC', body: 'Bihar Public Service Commission', presetId: null, liveCapture: true },
-  { id: 'bpsc-signature', route: '/bpsc-signature-resizer', tool: 'signature', exam: 'BPSC', body: 'Bihar Public Service Commission', presetId: null },
+  { id: 'bpsc-signature', route: '/bpsc-signature-resizer', tool: 'signature', exam: 'BPSC', body: 'Bihar Public Service Commission', presetId: 'bpsc-signature' },
   { id: 'bseb-document', route: '/bseb-document-resizer', tool: 'photo', exam: 'BSEB', body: 'Bihar School Examination Board', presetId: null },
   { id: 'railway-photo', route: '/railway-exam-photo-resizer', tool: 'photo', exam: 'Railway (RRB)', body: 'Railway Recruitment Boards', presetId: null, liveCapture: true },
   { id: 'railway-signature', route: '/railway-signature-resizer', tool: 'signature', exam: 'Railway (RRB)', body: 'Railway Recruitment Boards', presetId: 'rrb-signature' },

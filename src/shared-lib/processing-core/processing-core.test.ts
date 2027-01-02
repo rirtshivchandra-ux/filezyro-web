@@ -61,3 +61,15 @@ test('government presets include official sources and last verification dates', 
     assert.match(preset.lastVerifiedDate, /^\d{4}-\d{2}-\d{2}$/);
   }
 });
+
+test('a preset marked verified points at a specific official document, not a home page', () => {
+  const verified = GOVERNMENT_DOCUMENT_PRESETS.filter((p) => p.verificationStatus === 'verified');
+  assert.ok(verified.length >= 8);
+  for (const p of verified) {
+    const url = new URL(p.sourceUrl);
+    assert.ok(url.pathname.length > 1, `${p.id}: verified presets must link the notice itself`);
+    assert.ok(p.verificationNote.length > 0, p.id);
+    if (p.documentType === 'photo' && p.liveCapture === 'capture-only') assert.fail(`${p.id}: a capture-only photo has no file size to verify`);
+  }
+  for (const p of GOVERNMENT_DOCUMENT_PRESETS) assert.ok(['verified', 'reference'].includes(p.verificationStatus), p.id);
+});
