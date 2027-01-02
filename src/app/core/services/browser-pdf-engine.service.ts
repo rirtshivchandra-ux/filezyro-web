@@ -1,10 +1,14 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import {
+  PDF_COMPRESSION_RUNGS,
+  PDF_COMPRESS_MAX_PAGES,
   computeCompressionRatioPercent,
   parsePageRanges,
   resolvePdfPageSize,
+  searchCompressionRung,
 } from '@filesetu/processing-core';
+import type { PdfCompressionRung } from '@filesetu/processing-core';
 import type {
   FileOutputMetadata,
   PdfOrganizeRequest,
@@ -21,6 +25,16 @@ export interface RenderedPdfPageThumb {
   width: number;
   height: number;
   rotation: number;
+}
+
+export interface PdfCompressOutcome {
+  data: Uint8Array;
+  /** unchanged: already under target. structure: rewritten without touching content. raster: pages re-rendered as JPEG. */
+  method: 'unchanged' | 'structure' | 'raster';
+  reachedTarget: boolean;
+  rung?: PdfCompressionRung;
+  pageCount: number;
+  warnings: string[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -126,6 +140,117 @@ export class BrowserPdfEngineService {
       });
     }
     return results;
+  }
+
+  /**
+   * Shrinks a PDF towards `targetBytes` entirely in the browser.
+   *  1. Already under target: returned untouched.
+   *  2. Lossless rewrite (object streams): keeps text selectable; used when it is enough.
+   *  3. Otherwise, if allowed, every page is re-rendered as a JPEG and the gentlest quality that fits is
+   *     chosen by search (see searchCompressionRung). Text is no longer selectable in that case.
+   * If nothing reaches the target the smallest result is returned with `reachedTarget: false`.
+   */
+  async compressPdf(
+    file: File,
+    opts: { targetBytes: number; allowRasterize: boolean },
+    ctx?: ProcessingOptions,
+  ): Promise<PdfCompressOutcome> {
+    const checkAbort = () => {
+      if (ctx?.signal?.aborted) throw new DOMException('Cancelled by user.', 'AbortError');
+    };
+    const progress = (percent: number, message: string) => ctx?.onProgress?.({ stage: 'processing', percent, message });
+    const original = new Uint8Array(await file.arrayBuffer());
+    progress(5, 'Reading the PDF...');
+
+    let structural: Uint8Array;
+    let pageCount: number;
+    try {
+      const src = await PDFDocument.load(original);
+      pageCount = src.getPageCount();
+      structural = await src.save({ useObjectStreams: true });
+    } catch (err) {
+      if (/encrypt|password/i.test(String((err as Error).message))) {
+        throw new Error('This PDF is password protected. Remove the password first, then compress it.');
+      }
+      throw new Error('This file could not be read as a PDF. It may be damaged.');
+    }
+    checkAbort();
+
+    if (original.length <= opts.targetBytes) {
+      return { data: original, method: 'unchanged', reachedTarget: true, pageCount, warnings: [] };
+    }
+    const smallerStructural = structural.length < original.length ? structural : original;
+    if (smallerStructural.length <= opts.targetBytes) {
+      return { data: smallerStructural, method: 'structure', reachedTarget: true, pageCount, warnings: [] };
+    }
+    if (!opts.allowRasterize) {
+      return {
+        data: smallerStructural,
+        method: 'structure',
+        reachedTarget: false,
+        pageCount,
+        warnings: ['The document is mostly images, so it cannot reach the target without converting pages to images.'],
+      };
+    }
+    if (pageCount > PDF_COMPRESS_MAX_PAGES) {
+      throw new Error(`This PDF has ${pageCount} pages. Compressing to a target size works up to ${PDF_COMPRESS_MAX_PAGES} pages in the browser; split it first.`);
+    }
+
+    const pdfjs = await this.getPdfJs();
+    const task = pdfjs.getDocument({ data: original.slice() });
+    const viewerDoc = await task.promise;
+    const outputs = new Map<number, Uint8Array>();
+    let renders = 0;
+    const expectedRenders = 4;
+    try {
+      const render = async (rungIndex: number): Promise<number> => {
+        const rung = PDF_COMPRESSION_RUNGS[rungIndex];
+        const out = await PDFDocument.create();
+        for (let n = 1; n <= viewerDoc.numPages; n++) {
+          checkAbort();
+          const page = await viewerDoc.getPage(n);
+          const base = page.getViewport({ scale: 1 });
+          // Keep the canvas within what browsers can allocate, whatever the page size.
+          const scale = Math.min(rung.scale, 4096 / Math.max(base.width, base.height));
+          const viewport = page.getViewport({ scale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(viewport.width));
+          canvas.height = Math.max(1, Math.round(viewport.height));
+          const c2d = canvas.getContext('2d');
+          if (!c2d) throw new Error('Canvas is unavailable in this browser.');
+          c2d.fillStyle = '#ffffff';
+          c2d.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: c2d, viewport, canvas }).promise;
+          const jpeg = await new Promise<Blob>((resolve, reject) =>
+            canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode a page as JPEG.'))), 'image/jpeg', rung.quality),
+          );
+          canvas.width = canvas.height = 0; // release the bitmap promptly
+          const image = await out.embedJpg(new Uint8Array(await jpeg.arrayBuffer()));
+          const pdfPage = out.addPage([base.width, base.height]);
+          pdfPage.drawImage(image, { x: 0, y: 0, width: base.width, height: base.height });
+          progress(
+            Math.min(95, 10 + Math.round(((renders + n / viewerDoc.numPages) / expectedRenders) * 85)),
+            `Compressing page ${n} of ${viewerDoc.numPages} (attempt ${renders + 1})...`,
+          );
+        }
+        renders++;
+        const bytes = await out.save({ useObjectStreams: true });
+        outputs.set(rungIndex, bytes);
+        return bytes.length;
+      };
+
+      const found = await searchCompressionRung(opts.targetBytes, render);
+      const data = outputs.get(found.rung)!;
+      const warnings = ['Pages were converted to images, so the text in the new file cannot be selected or searched.'];
+      // If the rewrite is somehow larger than the lossless version, keep the smaller file.
+      if (data.length >= smallerStructural.length) {
+        return { data: smallerStructural, method: 'structure', reachedTarget: false, pageCount, warnings: ['Converting pages to images would not make this file smaller.'] };
+      }
+      if (!found.fits) warnings.push('Even the strongest setting could not reach the target. This is the smallest result possible here.');
+      return { data, method: 'raster', reachedTarget: found.fits, rung: PDF_COMPRESSION_RUNGS[found.rung], pageCount, warnings };
+    } finally {
+      await task.destroy();
+    }
   }
 
   async mergePdfs(files: File[], ctx?: ProcessingOptions): Promise<ProcessingResult> {

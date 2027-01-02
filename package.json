@@ -19,7 +19,8 @@
     "test": "pnpm test:shared && ng test --watch=false",
     "test:shared": "pnpm build:shared && node --test .shared-build/processing-core/*.test.js",
     "test:e2e": "playwright test",
-    "serve": "node scripts/serve-static.mjs"
+    "serve": "node scripts/serve-static.mjs",
+    "seo:audit": "node scripts/seo-audit.mjs"
   },
   "dependencies": {
     "@angular/cdk": "^21.2.0",

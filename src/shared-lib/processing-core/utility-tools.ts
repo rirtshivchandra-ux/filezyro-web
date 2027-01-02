@@ -169,6 +169,49 @@ export function parseIsoDate(value: string): CalendarDate | null {
   return { year, month, day };
 }
 
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** Machine-readable reason, so a screen can show the message in the visitor's language. */
+export type DmyErrorCode = 'empty' | 'format' | 'month' | 'year' | 'leap' | 'day';
+
+export type DmyParseResult =
+  | { date: CalendarDate }
+  | { error: string; code: DmyErrorCode; params?: { day?: number; month?: number; year?: number; max?: number } };
+
+/**
+ * Parses a date typed the way Indian forms write it: day, month, year (DD/MM/YYYY). Accepts "/", "-" or "."
+ * as separators and one- or two-digit day and month. Explains *why* a date is rejected, for example
+ * "There is no 29 February in 2023".
+ */
+export function parseDmyDate(value: string): DmyParseResult {
+  const text = value.trim();
+  if (!text) return { error: 'Enter a date as DD/MM/YYYY, for example 15/08/1995.', code: 'empty' };
+  const m = /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/.exec(text);
+  if (!m) return { error: 'Enter the date as DD/MM/YYYY, for example 15/08/1995.', code: 'format' };
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  const year = Number(m[3]);
+  if (month < 1 || month > 12) return { error: `The month must be between 1 and 12, but you entered ${month}.`, code: 'month', params: { month } };
+  if (year < 1000) return { error: 'Enter a four-digit year of 1000 or later.', code: 'year' };
+  const max = daysInMonth(year, month);
+  if (day < 1 || day > max) {
+    const leap = month === 2 && day === 29;
+    return {
+      error: leap
+        ? `There is no 29 February in ${year}, because it is not a leap year.`
+        : `${MONTH_NAMES[month - 1]} ${year} has ${max} days, so ${day} is not a valid day.`,
+      code: leap ? 'leap' : 'day',
+      params: { day, month, year, max },
+    };
+  }
+  return { date: { year, month, day } };
+}
+
+/** Formats a date as DD/MM/YYYY. */
+export function formatDmyDate(d: CalendarDate): string {
+  return `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}/${String(d.year).padStart(4, '0')}`;
+}
+
 export function toUtcMs(d: CalendarDate): number {
   const t = new Date(0);
   t.setUTCFullYear(d.year, d.month - 1, d.day); // single call: avoids Feb-29 rollover and the 0-99 → 1900s mapping
@@ -206,13 +249,16 @@ export interface YearsMonthsDays {
   days: number;
 }
 
-/** Calendar difference between two dates, with `from` <= `to`. Month-end days clamp (Jan 31 + 1 month = Feb 28/29). */
+/**
+ * Calendar difference between two dates, with `from` <= `to`.
+ * Months are the largest whole number m for which `from` + m months (month-end days clamp: 31 Jan + 1 month =
+ * 28/29 Feb) is on or before `to`; the days are whatever remains after that anchor. This is the same rule used
+ * for a 29 February birthday, which is celebrated on 28 February in non-leap years.
+ */
 export function calendarDifference(from: CalendarDate, to: CalendarDate): YearsMonthsDays {
-  let totalMonths = (to.year - from.year) * 12 + (to.month - from.month);
-  if (to.day < from.day) totalMonths -= 1;
-  if (totalMonths < 0) totalMonths = 0;
+  let totalMonths = Math.max(0, (to.year - from.year) * 12 + (to.month - from.month));
   let anchor = addMonthsClamped(from, totalMonths);
-  if (compareDates(anchor, to) > 0 && totalMonths > 0) {
+  while (totalMonths > 0 && compareDates(anchor, to) > 0) {
     totalMonths -= 1;
     anchor = addMonthsClamped(from, totalMonths);
   }

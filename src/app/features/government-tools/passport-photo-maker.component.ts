@@ -1,8 +1,10 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { GOVERNMENT_DOCUMENT_PRESETS } from '@filesetu/processing-core';
+import { ActivatedRoute } from '@angular/router';
+import { EXAM_LANDING_META, GOVERNMENT_DOCUMENT_PRESETS } from '@filesetu/processing-core';
 import type { GovernmentDocumentPreset, ProcessingProgress } from '@filesetu/shared-types';
-import { LucideExternalLink, LucideShieldAlert } from '../../shared/icons/lucide-icons';
+import { LucideShieldAlert } from '../../shared/icons/lucide-icons';
+import { PresetInfoComponent } from '../../shared/components/preset-info.component';
 import { FileProcessingApiService } from '../../core/services/file-processing-api.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -15,11 +17,11 @@ import {
 @Component({
   selector: 'app-passport-photo-maker',
   standalone: true,
-  imports: [FormsModule, ToolWorkspaceComponent, LucideExternalLink, LucideShieldAlert],
+  imports: [FormsModule, ToolWorkspaceComponent, PresetInfoComponent, LucideShieldAlert],
   template: `
     <app-tool-workspace
-      title="Passport & Exam Photo Maker"
-      subtitle="Prepare passport-style photos with available size presets or create printable A4 photo sheets. Confirm current requirements with the destination organization."
+      [title]="pageTitle()"
+      [subtitle]="pageSubtitle()"
       accept="image/jpeg,image/png,image/webp"
       acceptHint="Supports JPEG, PNG, WebP · White canvas background & exact KB validation"
       [multiple]="false"
@@ -56,27 +58,7 @@ import {
         </div>
 
         @if (activePreset(); as p) {
-          <div class="rounded-[8px] border border-[var(--fs-border)] bg-[var(--fs-bg)] p-3 text-[12px] space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold text-[var(--fs-text)]">{{ p.name }}</span>
-              <span class="fs-tag tabular-nums !text-[var(--fs-success)] !bg-[var(--fs-success-muted)] !border-emerald-500/30">
-                Preset reviewed {{ p.lastVerifiedDate }}
-              </span>
-            </div>
-            <p class="text-[var(--fs-text-muted)] tabular-nums">
-              {{ p.width }} × {{ p.height }} {{ p.unit }} &#64; {{ p.dpi }} DPI ·
-              {{ p.minSizeKb ?? 0 }}–{{ p.maxSizeKb ?? '∞' }} KB {{ p.format.toUpperCase() }}
-            </p>
-            <p class="text-[var(--fs-text-muted)]">{{ p.notes }}</p>
-            <p class="text-[11px] text-[var(--fs-text-subtle)]">
-              Source:
-              <a [href]="p.sourceUrl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-medium text-[var(--fs-primary)] hover:underline">
-                <span>{{ p.sourceName }}</span>
-                <svg lucideExternalLink [size]="11"></svg>
-              </a>
-            </p>
-            <p class="text-[11px] text-[var(--fs-text-subtle)]">{{ p.verificationNote }} Always confirm against the official source before submitting.</p>
-          </div>
+          <app-preset-info [preset]="p" />
         }
 
         <div class="grid grid-cols-3 gap-2">
@@ -153,6 +135,18 @@ export class PassportPhotoMakerComponent implements OnInit, OnDestroy {
   private readonly seo = inject(SeoService);
   private readonly api = inject(FileProcessingApiService);
   private readonly toast = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
+
+  /** Set when this page was opened from an exam landing route such as /ssc-photo-resizer. */
+  private readonly landing = EXAM_LANDING_META.find((m) => m.id === this.route.snapshot.data['landing']);
+  readonly pageTitle = signal(this.landing?.h1 ?? 'Passport & Exam Photo Maker');
+  readonly pageSubtitle = signal(
+    this.landing
+      ? this.landing.preset
+        ? `Resize a photo to the ${this.landing.exam} reference size. Check the values against your current notification before you upload.`
+        : `Set the size and KB limits from your ${this.landing.exam} notification, then resize and compress your photo.`
+      : 'Prepare passport-style photos with available size presets or create printable A4 photo sheets. Confirm current requirements with the destination organization.',
+  );
 
   readonly photoPresets: GovernmentDocumentPreset[] = GOVERNMENT_DOCUMENT_PRESETS.filter(
     (p) => p.documentType === 'photo',
@@ -182,12 +176,23 @@ export class PassportPhotoMakerComponent implements OnInit, OnDestroy {
   private abortController?: AbortController;
 
   ngOnInit(): void {
-    this.seo.updatePageMeta({
-      title: 'Indian Passport & Exam Photo Maker (SSC, UPSC, NEET, JEE, PAN) | FileZyro',
-      description:
-        'Prepare passport-style photos, printable sheets, and images using editable size presets. Confirm current requirements with the destination organization.',
-      path: '/passport-photo-maker',
-    });
+    if (this.landing) {
+      this.seo.applyLanding(this.landing.id);
+      if (this.landing.presetId) {
+        this.onPresetChange(this.landing.presetId);
+      } else {
+        // No preset FileZyro can stand behind: start from a neutral size the user edits from their notification.
+        this.selectedPresetId.set('custom');
+        this.width.set(3.5);
+        this.height.set(4.5);
+        this.unit.set('cm');
+        this.dpi.set(300);
+        this.minKb.set(null);
+        this.maxKb.set(null);
+      }
+      return;
+    }
+    this.seo.applyTool('/passport-photo-maker');
     this.onPresetChange('passport-india-photo');
   }
 

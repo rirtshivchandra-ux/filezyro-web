@@ -37,7 +37,7 @@ export const GOVERNMENT_DOCUMENT_PRESETS: GovernmentDocumentPreset[] = [
     sourceName: 'Staff Selection Commission (SSC Portal)',
     sourceUrl: 'https://ssc.gov.in',
     lastVerifiedDate: '2026-12-11',
-    verificationNote: 'Verified against SSC OTR upload specifications (10 KB – 20 KB JPEG).',
+    verificationNote: 'Based on the SSC OTR signature guidance (10–20 KB JPEG). Confirm in your notice.',
   },
   {
     id: 'upsc-photo',
@@ -113,7 +113,7 @@ export const GOVERNMENT_DOCUMENT_PRESETS: GovernmentDocumentPreset[] = [
     sourceName: 'NTA JEE Main Portal',
     sourceUrl: 'https://jeemain.nta.nic.in',
     lastVerifiedDate: '2026-12-11',
-    verificationNote: 'Verified against NTA JEE Main specifications (10 KB – 300 KB JPG).',
+    verificationNote: 'Based on NTA JEE Main photo guidance (10–300 KB JPG). Confirm in the current bulletin.',
   },
   {
     id: 'jee-signature',
@@ -132,7 +132,7 @@ export const GOVERNMENT_DOCUMENT_PRESETS: GovernmentDocumentPreset[] = [
     sourceName: 'NTA JEE Main Portal',
     sourceUrl: 'https://jeemain.nta.nic.in',
     lastVerifiedDate: '2026-12-11',
-    verificationNote: 'Verified against NTA JEE Main signature guidelines (10 KB – 50 KB JPG).',
+    verificationNote: 'Based on NTA JEE Main signature guidance (10–50 KB JPG). Confirm in the current bulletin.',
   },
   {
     id: 'rrb-signature',
@@ -170,7 +170,7 @@ export const GOVERNMENT_DOCUMENT_PRESETS: GovernmentDocumentPreset[] = [
     sourceName: 'IBPS Official Notification Guidelines',
     sourceUrl: 'https://www.ibps.in',
     lastVerifiedDate: '2026-12-11',
-    verificationNote: 'Verified against IBPS PO/Clerk/SO standard Annexure specifications.',
+    verificationNote: 'Based on the usual IBPS PO/Clerk/SO annexure. Confirm in the notice for your recruitment.',
   },
   {
     id: 'ibps-signature',

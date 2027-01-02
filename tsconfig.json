@@ -16,7 +16,8 @@
     "module": "preserve",
     "paths": {
       "@filesetu/shared-types": ["./src/shared-lib/shared-types/index.ts"],
-      "@filesetu/processing-core": ["./src/shared-lib/processing-core/index.ts"]
+      "@filesetu/processing-core": ["./src/shared-lib/processing-core/index.ts"],
+      "@filesetu/processing-core/*": ["./src/shared-lib/processing-core/*"]
     }
   },
   "angularCompilerOptions": {

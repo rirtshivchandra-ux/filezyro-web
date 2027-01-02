@@ -117,6 +117,7 @@ import { downloadEntriesAsZip } from '../../shared/utils/zip-download';
                 type="number"
                 step="any"
                 placeholder="Width"
+                aria-label="Output width"
                 [ngModel]="optWidth()"
                 (ngModelChange)="optWidth.set($event ? +$event : null)"
                 class="fs-input !h-8 !text-[12px] tabular-nums"
@@ -125,11 +126,13 @@ import { downloadEntriesAsZip } from '../../shared/utils/zip-download';
                 type="number"
                 step="any"
                 placeholder="Height"
+                aria-label="Output height"
                 [ngModel]="optHeight()"
                 (ngModelChange)="optHeight.set($event ? +$event : null)"
                 class="fs-input !h-8 !text-[12px] tabular-nums"
               />
               <select
+                aria-label="Unit for width and height"
                 [ngModel]="unit()"
                 (ngModelChange)="unit.set($event)"
                 class="fs-select !h-8 !text-[12px]"
@@ -144,6 +147,7 @@ import { downloadEntriesAsZip } from '../../shared/utils/zip-download';
               <input
                 type="number"
                 placeholder="DPI (e.g. 300)"
+                aria-label="Output DPI"
                 [ngModel]="dpi()"
                 (ngModelChange)="dpi.set($event ? +$event : null)"
                 class="fs-input !h-8 !text-[12px] tabular-nums"
@@ -290,17 +294,9 @@ export class ImageCompressorComponent implements OnInit, OnDestroy {
       this.pageSubtitle.set(
         `Optimize photos cleanly under ${presetKb} KB without reducing dimensions unless you allow it.`,
       );
-      this.seo.updatePageMeta({
-        title: `Compress Image to ${presetKb} KB Online Free | FileZyro`,
-        description: `Compress JPG, PNG, and WebP images accurately under ${presetKb} KB with iterative quality optimization.`,
-        path: `/compress-image-to-${presetKb}kb`,
-      });
+      this.seo.applyTool(`/compress-image-to-${presetKb}kb`);
     } else {
-      this.seo.updatePageMeta({
-        title: 'Smart Image Compressor – Compress to Exact KB or MB | FileZyro',
-        description: 'Compress images to 20 KB, 50 KB, 100 KB, or any custom KB/MB size.',
-        path: '/image-compressor',
-      });
+      this.seo.applyTool('/image-compressor');
     }
 
     const transferred = this.pendingFiles.consumeFiles();

@@ -137,7 +137,7 @@ export const UTILITY_TOOLS: ToolDefinition[] = [
     processingLocation: 'browser',
     popular: true,
     addedOn: '2026-12-18',
-    seoTitle: "Text Case Converter \u2013 UPPERCASE, Title Case, camelCase & More | FileZyro",
+    seoTitle: "Text Case Converter – UPPER, Title, camelCase | FileZyro",
     seoDescription:
       "Convert text to uppercase, lowercase, title case, sentence case, camelCase, PascalCase, snake_case, kebab-case and CONSTANT_CASE in one click.",
     keywords: ["text case converter", "uppercase to lowercase", "title case converter", "camelcase converter"],
@@ -244,7 +244,7 @@ export const UTILITY_TOOLS: ToolDefinition[] = [
     processingLocation: 'browser',
     popular: true,
     addedOn: '2026-12-19',
-    seoTitle: "Signature Maker \u2013 Draw or Type a Signature (Transparent PNG) | FileZyro",
+    seoTitle: "Signature Maker – Draw a Transparent PNG Signature | FileZyro",
     seoDescription:
       "Draw your signature with a mouse, finger or stylus, or type it in a handwriting style, then download a cropped transparent PNG.",
     keywords: ["signature maker", "draw signature online", "signature generator", "transparent signature png"],
@@ -404,7 +404,7 @@ export const UTILITY_TOOLS: ToolDefinition[] = [
     processingLocation: 'browser',
     popular: true,
     addedOn: '2026-12-19',
-    seoTitle: "Currency Converter \u2013 Daily Exchange Rates (INR, USD, EUR & More) | FileZyro",
+    seoTitle: "Currency Converter – Daily Rates (INR, USD, EUR) | FileZyro",
     seoDescription:
       "Convert between INR, USD, EUR, GBP and 30+ currencies using daily European Central Bank reference rates. Shows the rate date; indicative only.",
     keywords: ["currency converter", "usd to inr", "exchange rate calculator", "convert currency"],

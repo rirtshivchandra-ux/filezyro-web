@@ -1,11 +1,12 @@
 import { Component, computed, input } from '@angular/core';
 import type { ProcessingProgress } from '@filesetu/shared-types';
 import { LucideAlertCircle } from '../icons/lucide-icons';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-processing-indicator',
   standalone: true,
-  imports: [LucideAlertCircle],
+  imports: [LucideAlertCircle, TranslatePipe],
   template: `
     @if (status() !== 'idle') {
       <div
@@ -74,9 +75,9 @@ import { LucideAlertCircle } from '../icons/lucide-icons';
             <div class="flex flex-wrap items-center justify-between gap-2">
               <p class="text-[13px] font-semibold text-[var(--fs-text)]">
                 @switch (status()) {
-                  @case ('processing') { {{ progress()?.message || 'Processing...' }} }
-                  @case ('done') { Processing complete }
-                  @case ('error') { Processing failed }
+                  @case ('processing') { {{ progress()?.message || ('status.processing' | t) }} }
+                  @case ('done') { {{ 'status.done' | t }} }
+                  @case ('error') { {{ 'status.failed' | t }} }
                 }
               </p>
               @if (status() === 'processing' && progress()?.stage) {
@@ -88,7 +89,7 @@ import { LucideAlertCircle } from '../icons/lucide-icons';
 
             @if (status() === 'done') {
               <p class="mt-0.5 text-[12px] text-[var(--fs-text-muted)]">
-                Output validated and ready to download below.
+                {{ 'status.validated' | t }}
               </p>
             }
 
@@ -124,7 +125,7 @@ import { LucideAlertCircle } from '../icons/lucide-icons';
                       class="h-2 w-2 rounded-full transition-colors"
                       [style.background-color]="progress()?.stage === st.key ? 'var(--fs-primary)' : 'var(--fs-border-strong)'"
                     ></span>
-                    <span>{{ st.label }}</span>
+                    <span>{{ st.key === 'preparing' ? ('stage.preparing' | t) : st.key === 'processing' ? ('stage.processing' | t) : ('stage.optimizing' | t) }}</span>
                   </span>
                 }
               </div>

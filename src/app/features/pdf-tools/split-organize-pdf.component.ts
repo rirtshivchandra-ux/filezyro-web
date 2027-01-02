@@ -205,8 +205,8 @@ interface OrganizerPageState extends RenderedPdfPageThumb {
           </div>
         } @else if (operationMode() === 'split-every-n') {
           <div>
-            <label class="fs-label">Pages per Split File</label>
-            <input type="number" min="1" [ngModel]="everyN()" (ngModelChange)="everyN.set(+$event)" class="fs-input tabular-nums" />
+            <label class="fs-label" for="split-every-n">Pages per Split File</label>
+            <input id="split-every-n" type="number" min="1" [ngModel]="everyN()" (ngModelChange)="everyN.set(+$event)" class="fs-input tabular-nums" />
           </div>
         }
 
@@ -243,8 +243,8 @@ interface OrganizerPageState extends RenderedPdfPageThumb {
           }
 
           <div>
-            <label class="fs-label">Optional Watermark Text</label>
-            <input type="text" [ngModel]="watermarkText()" (ngModelChange)="watermarkText.set($event)" placeholder="e.g. CONFIDENTIAL" class="fs-input" />
+            <label class="fs-label" for="organize-watermark">Optional Watermark Text</label>
+            <input id="organize-watermark" type="text" [ngModel]="watermarkText()" (ngModelChange)="watermarkText.set($event)" placeholder="e.g. CONFIDENTIAL" class="fs-input" />
           </div>
         }
 
@@ -317,11 +317,7 @@ export class SplitOrganizePdfComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.seo.updatePageMeta({
-      title: 'Split & Organize PDF Pages Visually | FileZyro',
-      description: 'Reorder, rotate, delete, duplicate, split, resize, number, and watermark PDF pages in your browser.',
-      path: '/split-pdf',
-    });
+    this.seo.applyTool('/split-pdf');
     const transferred = this.pendingFiles.consumeFiles();
     if (transferred.length > 0) void this.onFilesAdded(transferred);
   }

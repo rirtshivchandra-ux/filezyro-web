@@ -1,4 +1,7 @@
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
+// Deep imports: the barrel would pull every calculator and converter into the first download.
+import { EXAM_LANDING_PAGES } from '@filesetu/processing-core/landing-pages';
+import { SITE_PAGES } from '@filesetu/processing-core/site-pages';
 
 export const routes: Routes = [
   {
@@ -54,6 +57,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'compress-image-to-200kb',
+    data: { targetKb: 200 },
+    loadComponent: () =>
+      import('./features/image-tools/image-compressor.component').then(
+        (m) => m.ImageCompressorComponent,
+      ),
+  },
+  {
     path: 'crop-image',
     loadComponent: () =>
       import('./features/image-tools/image-editor.component').then((m) => m.ImageEditorComponent),
@@ -85,6 +96,23 @@ export const routes: Routes = [
     path: 'merge-pdf',
     loadComponent: () =>
       import('./features/pdf-tools/merge-pdf.component').then((m) => m.MergePdfComponent),
+  },
+  {
+    path: 'compress-pdf',
+    loadComponent: () =>
+      import('./features/pdf-tools/compress-pdf.component').then((m) => m.CompressPdfComponent),
+  },
+  {
+    path: 'compress-pdf-to-200kb',
+    data: { targetKb: 200 },
+    loadComponent: () =>
+      import('./features/pdf-tools/compress-pdf.component').then((m) => m.CompressPdfComponent),
+  },
+  {
+    path: 'compress-pdf-to-500kb',
+    data: { targetKb: 500 },
+    loadComponent: () =>
+      import('./features/pdf-tools/compress-pdf.component').then((m) => m.CompressPdfComponent),
   },
   {
     path: 'split-pdf',
@@ -259,6 +287,24 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/utility-tools/word-to-pdf.component').then((m) => m.WordToPdfComponent),
   },
+  // Exam landing pages are the existing photo / signature tools opened with one preset (see landing-pages.ts).
+  ...EXAM_LANDING_PAGES.map(
+    (page): Route => ({
+      path: page.route.replace(/^\//, ''),
+      data: { landing: page.id },
+      loadComponent:
+        page.tool === 'signature'
+          ? () => import('./features/government-tools/signature-document-tool.component').then((m) => m.SignatureDocumentToolComponent)
+          : () => import('./features/government-tools/passport-photo-maker.component').then((m) => m.PassportPhotoMakerComponent),
+    }),
+  ),
+  ...SITE_PAGES.map(
+    (page): Route => ({
+      path: page.route.replace(/^\//, ''),
+      data: { sitePage: page.id },
+      loadComponent: () => import('./features/site-pages/site-page.component').then((m) => m.SitePageComponent),
+    }),
+  ),
   {
     path: '**',
     loadComponent: () =>

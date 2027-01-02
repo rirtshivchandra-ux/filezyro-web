@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { formatBytes } from '@filesetu/processing-core';
 import type {
   FileOutputMetadata,
@@ -10,7 +9,6 @@ import { AnalyticsService } from '../../core/services/analytics.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
   LucideArchive,
-  LucideArrowLeft,
   LucideCheckCircle2,
   LucideCpu,
   LucideDownload,
@@ -24,6 +22,11 @@ import {
   LucideX,
 } from '../icons/lucide-icons';
 import { FsTooltipDirective } from '../ui/tooltip.directive';
+import { ShareBarComponent } from './share-bar.component';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { SampleFileService } from '../../core/services/sample-file.service';
+import { BreadcrumbsComponent } from './breadcrumbs.component';
 import { ComparisonSliderComponent } from './comparison-slider.component';
 import { ProcessingIndicatorComponent } from './processing-indicator.component';
 
@@ -48,11 +51,12 @@ export interface ProcessedResultItem {
   selector: 'app-tool-workspace',
   standalone: true,
   imports: [
-    RouterLink,
+    BreadcrumbsComponent,
+    ShareBarComponent,
+    TranslatePipe,
     ComparisonSliderComponent,
     ProcessingIndicatorComponent,
     FsTooltipDirective,
-    LucideArrowLeft,
     LucideUpload,
     LucideFile,
     LucideTrash2,
@@ -74,33 +78,27 @@ export interface ProcessedResultItem {
       <!-- Compact Workspace Header Bar -->
       <div class="mb-5 flex flex-col gap-3 border-b border-[var(--fs-border)] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="min-w-0">
-          <div class="flex items-center gap-2 text-[12px] text-[var(--fs-text-muted)]">
-            <a routerLink="/all-tools" class="inline-flex min-h-[32px] items-center gap-1 hover:text-[var(--fs-text)] transition-colors">
-              <svg lucideArrowLeft [size]="12" aria-hidden="true"></svg>
-              <span>All Tools</span>
-            </a>
-            <span aria-hidden="true">/</span>
-            <span class="text-[var(--fs-text)]">{{ title() }}</span>
-          </div>
+          <app-breadcrumbs [trail]="[{ name: i18n.t('tool.allTools'), path: '/all-tools' }, { name: title() }]" />
           <h1 class="mt-0.5 text-xl font-semibold text-[var(--fs-text)] sm:text-2xl">
             {{ title() }}
           </h1>
           <p class="mt-0.5 text-[13px] text-[var(--fs-text-muted)]">
             {{ subtitle() }}
           </p>
+          <app-share-bar class="mt-2.5 block" [title]="title()" />
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
           <span
             class="fs-tag !text-[var(--fs-text)]"
-            [fsTooltip]="executionMode() === 'browser' ? 'Runs locally in your browser without uploading' : 'Processed in server memory and purged immediately'"
+            [fsTooltip]="executionMode() === 'browser' ? ('tool.modeBrowserTip' | t) : ('tool.modeServerTip' | t)"
           >
             @if (executionMode() === 'browser') {
               <svg lucideCpu [size]="13" class="text-[var(--fs-primary)]" aria-hidden="true"></svg>
-              <span>Local Browser</span>
+              <span>{{ 'tool.modeBrowser' | t }}</span>
             } @else {
               <svg lucideServer [size]="13" class="text-[var(--fs-primary)]" aria-hidden="true"></svg>
-              <span>Server Engine</span>
+              <span>{{ 'tool.modeServer' | t }}</span>
             }
           </span>
         </div>
@@ -138,9 +136,9 @@ export interface ProcessedResultItem {
                 </div>
                 <p class="text-[14.5px] font-semibold text-[var(--fs-text)]">
                   @if (dragOver()) {
-                    Drop {{ multiple() ? 'files' : 'file' }} here to queue
+                    {{ (multiple() ? 'tool.dropFiles' : 'tool.dropFile') | t }}
                   } @else {
-                    Select or drop {{ multiple() ? 'files' : 'a file' }} to begin
+                    {{ (multiple() ? 'tool.selectFiles' : 'tool.selectFile') | t }}
                   }
                 </p>
                 <p class="mt-1 max-w-md text-[12.5px] leading-relaxed text-[var(--fs-text-muted)]">
@@ -148,19 +146,34 @@ export interface ProcessedResultItem {
                 </p>
                 <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <span class="fs-btn fs-btn-secondary min-h-[40px] px-4">
-                    Browse Files
+                    {{ 'tool.browse' | t }}
                   </span>
                   <span class="fs-tag !text-[var(--fs-text-muted)]">
-                    {{ executionMode() === 'browser' ? 'Zero upload · Web Worker' : 'In-memory Sharp engine' }}
+                    {{ (executionMode() === 'browser' ? 'tool.zeroUpload' : 'tool.memoryEngine') | t }}
                   </span>
                 </div>
               </label>
+              @if (sampleKind()) {
+                <div class="mt-3 flex flex-col items-center gap-1 text-center">
+                  <button
+                    type="button"
+                    (click)="trySample()"
+                    [disabled]="sampleBusy()"
+                    class="fs-btn fs-btn-ghost min-h-[44px] sm:min-h-[36px] cursor-pointer"
+                  >
+                    {{ (sampleBusy() ? 'tool.samplePreparing' : sampleKind() === 'pdf' ? 'tool.samplePdf' : 'tool.sampleImage') | t }}
+                  </button>
+                  <p class="text-[11.5px] text-[var(--fs-text-subtle)]">
+                    {{ 'tool.sampleNote' | t }}
+                  </p>
+                </div>
+              }
             } @else {
               <div class="space-y-3.5">
                 <!-- File Queue Header -->
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h2 class="text-[13px] font-semibold text-[var(--fs-text)] tabular-nums">
-                    Selected {{ files().length }} {{ files().length === 1 ? 'file' : 'files' }}
+                    {{ files().length === 1 ? ('tool.selectedFile' | t) : ('tool.selectedFiles' | t: { n: files().length }) }}
                   </h2>
                   <div class="flex items-center gap-1.5">
                     @if (multiple()) {
@@ -173,7 +186,7 @@ export interface ProcessedResultItem {
                           (change)="onFileInput($event)"
                         />
                         <svg lucidePlus [size]="13" aria-hidden="true"></svg>
-                        <span>Add More</span>
+                        <span>{{ 'tool.addMore' | t }}</span>
                       </label>
                     }
                     <button
@@ -182,7 +195,7 @@ export interface ProcessedResultItem {
                       class="fs-btn fs-btn-ghost min-h-[38px] sm:min-h-[32px] sm:fs-btn-sm hover:!text-[var(--fs-danger)]"
                     >
                       <svg lucideTrash2 [size]="13" aria-hidden="true"></svg>
-                      <span>Clear</span>
+                      <span>{{ 'tool.clear' | t }}</span>
                     </button>
                   </div>
                 </div>
@@ -224,7 +237,7 @@ export interface ProcessedResultItem {
                         type="button"
                         (click)="$event.stopPropagation(); removeFile.emit(item.id)"
                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] text-[var(--fs-text-muted)] hover:bg-[var(--fs-surface-subtle)] hover:text-[var(--fs-danger)] cursor-pointer sm:h-8 sm:w-8"
-                        [attr.aria-label]="'Remove ' + item.file.name"
+                        [attr.aria-label]="'tool.remove' | t: { name: item.file.name }"
                       >
                         <svg lucideX [size]="14" aria-hidden="true"></svg>
                       </button>
@@ -256,10 +269,10 @@ export interface ProcessedResultItem {
           <div class="fs-panel p-4 sm:p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-[var(--fs-border)] pb-3">
               <h2 class="text-[13.5px] font-semibold text-[var(--fs-text)]">
-                Settings
+                {{ 'tool.settings' | t }}
               </h2>
               <span class="text-[11.5px] font-medium text-[var(--fs-text-muted)]">
-                {{ executionMode() === 'browser' ? 'Browser Engine' : 'Sharp / Server' }}
+                {{ (executionMode() === 'browser' ? 'tool.engineBrowser' : 'tool.engineServer') | t }}
               </span>
             </div>
 
@@ -274,7 +287,7 @@ export interface ProcessedResultItem {
                   class="fs-btn fs-btn-lg fs-btn-danger flex-1"
                 >
                   <svg lucideX [size]="15" aria-hidden="true"></svg>
-                  <span>Cancel</span>
+                  <span>{{ 'tool.cancel' | t }}</span>
                 </button>
               } @else {
                 <button
@@ -289,9 +302,9 @@ export interface ProcessedResultItem {
               <button
                 type="button"
                 (click)="resetRequested.emit()"
-                fsTooltip="Reset tool"
+                [fsTooltip]="'tool.reset' | t"
                 class="fs-btn fs-btn-lg fs-btn-secondary !px-3"
-                aria-label="Reset tool"
+                [attr.aria-label]="'tool.reset' | t"
               >
                 <svg lucideRotateCcw [size]="15" aria-hidden="true"></svg>
               </button>
@@ -303,6 +316,17 @@ export interface ProcessedResultItem {
             [progress]="progress()"
             [errorMessage]="errorMessage()"
           />
+          @if (status() === 'error' && files().length > 0) {
+            <div class="flex flex-wrap gap-2">
+              <button type="button" (click)="requestProcessing()" [disabled]="!canProcess()" class="fs-btn fs-btn-secondary min-h-[44px] sm:min-h-[36px] cursor-pointer">
+                <svg lucideRefreshCw [size]="14" aria-hidden="true"></svg>
+                <span>{{ 'tool.tryAgain' | t }}</span>
+              </button>
+              <button type="button" (click)="resetRequested.emit()" class="fs-btn fs-btn-ghost min-h-[44px] sm:min-h-[36px] cursor-pointer">
+                {{ 'tool.startOver' | t }}
+              </button>
+            </div>
+          }
         </div>
       </div>
 
@@ -310,7 +334,7 @@ export interface ProcessedResultItem {
       @if (results().length > 0) {
         <section
           class="mt-5 fs-panel p-4 sm:p-5 animate-fs-enter"
-          aria-label="Processed output results"
+          [attr.aria-label]="'tool.resultsLabel' | t"
         >
           <div class="flex flex-col gap-3 border-b border-[var(--fs-border)] pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex items-start gap-2.5">
@@ -319,10 +343,10 @@ export interface ProcessedResultItem {
               </div>
               <div>
                 <h2 class="text-[14px] font-semibold text-[var(--fs-text)] tabular-nums">
-                  Output ({{ results().length }} {{ results().length === 1 ? 'file' : 'files' }})
+                  {{ 'tool.output' | t: { n: results().length } }}
                 </h2>
                 <p class="text-[12px] text-[var(--fs-text-muted)]">
-                  {{ results()[0].metadata.processingLocation === 'browser' ? 'Processed locally in your browser' : 'Processed on server in memory (not stored permanently)' }}
+                  {{ (results()[0].metadata.processingLocation === 'browser' ? 'tool.processedBrowser' : 'tool.processedServer') | t }}
                 </p>
               </div>
             </div>
@@ -335,7 +359,7 @@ export interface ProcessedResultItem {
                   class="fs-btn fs-btn-primary min-h-[42px] sm:min-h-[36px]"
                 >
                   <svg lucideArchive [size]="15" aria-hidden="true"></svg>
-                  <span>Download All as ZIP</span>
+                  <span>{{ 'tool.downloadZip' | t }}</span>
                 </button>
               }
               <button
@@ -344,7 +368,7 @@ export interface ProcessedResultItem {
                 class="fs-btn fs-btn-secondary min-h-[42px] sm:min-h-[36px]"
               >
                 <svg lucideRefreshCw [size]="14" aria-hidden="true"></svg>
-                <span>Process Another File</span>
+                <span>{{ 'tool.processAnother' | t }}</span>
               </button>
             </div>
           </div>
@@ -362,7 +386,7 @@ export interface ProcessedResultItem {
                       [style.background-color]="res.metadata.compressionRatioPercent >= 0 ? 'var(--fs-success-muted)' : 'var(--fs-surface-subtle)'"
                       [style.color]="res.metadata.compressionRatioPercent >= 0 ? 'var(--fs-success)' : 'var(--fs-text-muted)'"
                     >
-                      {{ res.metadata.compressionRatioPercent >= 0 ? res.metadata.compressionRatioPercent + '% smaller' : Math.abs(res.metadata.compressionRatioPercent) + '% larger' }}
+                      {{ res.metadata.compressionRatioPercent >= 0 ? ('tool.smaller' | t: { n: res.metadata.compressionRatioPercent }) : ('tool.larger' | t: { n: Math.abs(res.metadata.compressionRatioPercent) }) }}
                     </span>
                   </div>
 
@@ -379,7 +403,7 @@ export interface ProcessedResultItem {
                       })
                     }
                     @if (res.metadata.pageCount) {
-                      · {{ res.metadata.pageCount }} {{ res.metadata.pageCount === 1 ? 'page' : 'pages' }}
+                      · {{ res.metadata.pageCount === 1 ? ('tool.page' | t) : ('tool.pages' | t: { n: res.metadata.pageCount }) }}
                     }
                     · {{ res.metadata.processingTimeMs }} ms
                   </p>
@@ -399,7 +423,7 @@ export interface ProcessedResultItem {
                   class="fs-btn fs-btn-primary min-h-[44px] sm:min-h-[38px] shrink-0"
                 >
                   <svg lucideDownload [size]="15" aria-hidden="true"></svg>
-                  <span>Download</span>
+                  <span>{{ 'tool.download' | t }}</span>
                 </button>
               </div>
             }
@@ -416,7 +440,7 @@ export interface ProcessedResultItem {
               (click)="cancelRequested.emit()"
               class="fs-btn fs-btn-lg min-h-[44px] fs-btn-danger flex-1"
             >
-              Cancel Processing
+              {{ 'tool.cancelProcessing' | t }}
             </button>
           } @else {
             <button
@@ -432,7 +456,7 @@ export interface ProcessedResultItem {
             type="button"
             (click)="resetRequested.emit()"
             class="fs-btn fs-btn-lg min-h-[44px] min-w-[44px] fs-btn-secondary !px-3"
-            aria-label="Reset"
+            [attr.aria-label]="'tool.reset' | t"
           >
             <svg lucideRotateCcw [size]="16" aria-hidden="true"></svg>
           </button>
@@ -444,6 +468,8 @@ export interface ProcessedResultItem {
 export class ToolWorkspaceComponent {
   private readonly analytics = inject(AnalyticsService);
   private readonly toast = inject(ToastService);
+  private readonly samples = inject(SampleFileService);
+  readonly i18n = inject(I18nService);
   readonly title = input.required<string>();
   readonly subtitle = input.required<string>();
   readonly accept = input<string>('image/*');
@@ -468,6 +494,9 @@ export class ToolWorkspaceComponent {
   readonly downloadAllZipRequested = output<void>();
 
   readonly dragOver = signal<boolean>(false);
+  readonly sampleBusy = signal<boolean>(false);
+  /** Which example file this tool can take, derived from what it accepts. */
+  readonly sampleKind = computed(() => this.samples.kindFor(this.accept()));
   readonly activeFileId = signal<string | null>(null);
   readonly Math = Math;
   private previousStatus: 'idle' | 'processing' | 'done' | 'error' = 'idle';
@@ -547,14 +576,28 @@ export class ToolWorkspaceComponent {
     const accepted: File[] = [];
     const problems: string[] = [];
     for (const f of files) {
-      if (!ok(f)) problems.push(f.name + ': this file type is not supported here');
-      else if (f.size === 0) problems.push(f.name + ': the file is empty');
+      if (!ok(f)) problems.push(this.i18n.t('tool.unsupportedType', { name: f.name }));
+      else if (f.size === 0) problems.push(this.i18n.t('tool.emptyFile', { name: f.name }));
       else accepted.push(f);
     }
     if (problems.length) {
-      this.toast.show('warning', 'Some files were skipped', problems.slice(0, 3).join('; ') + '. ' + this.acceptHint());
+      this.toast.show('warning', this.i18n.t('tool.skippedTitle'), problems.slice(0, 3).join('; ') + '. ' + this.acceptHint());
     }
     if (accepted.length) this.filesAdded.emit(accepted);
+  }
+
+  async trySample(): Promise<void> {
+    const kind = this.sampleKind();
+    if (!kind || this.sampleBusy()) return;
+    this.sampleBusy.set(true);
+    try {
+      this.analytics.trackToolEvent('tool_sample_file', this.title());
+      this.filesAdded.emit(await this.samples.create(kind, this.multiple() ? 2 : 1));
+    } catch (err) {
+      this.toast.show('error', this.i18n.t('tool.sampleFailed'), err instanceof Error ? err.message : undefined);
+    } finally {
+      this.sampleBusy.set(false);
+    }
   }
 
   formatSize(bytes: number): string {

@@ -1,12 +1,18 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
-import { TOOL_CATALOG } from '@filesetu/processing-core';
+import { EXAM_LANDING_PAGES, SITE_PAGES, TOOL_CATALOG } from '@filesetu/processing-core';
 
 /**
  * Every public, indexable page is prerendered. Tool routes come from the shared catalog so a new
  * tool only has to be registered once; `scripts/generate-seo-files.mjs` derives the sitemap and the
  * IIS rewrite rules from the same list.
  */
-const publicSeoPaths = ['', 'all-tools', ...TOOL_CATALOG.map((tool) => tool.route.replace(/^\//, ''))];
+const publicSeoPaths = [
+  '',
+  'all-tools',
+  ...TOOL_CATALOG.map((tool) => tool.route.replace(/^\//, '')),
+  ...SITE_PAGES.map((page) => page.route.replace(/^\//, '')),
+  ...EXAM_LANDING_PAGES.map((page) => page.route.replace(/^\//, '')),
+];
 
 export const serverRoutes: ServerRoute[] = [
   ...publicSeoPaths.map(

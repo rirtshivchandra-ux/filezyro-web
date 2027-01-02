@@ -244,17 +244,9 @@ export class ImageResizerComponent implements OnInit, OnDestroy {
       this.dpi.set(300);
       this.pageTitle.set('Resize Image in CM, MM & Inches');
       this.pageSubtitle.set('Convert physical print dimensions accurately with 200–300 DPI metadata embedding.');
-      this.seo.updatePageMeta({
-        title: 'Resize Image in CM, MM & Inches at Custom DPI | FileZyro',
-        description: 'Resize photos to 3.5 cm x 4.5 cm or any physical dimension at 300 DPI.',
-        path: '/resize-image-in-cm',
-      });
+      this.seo.applyTool('/resize-image-in-cm');
     } else {
-      this.seo.updatePageMeta({
-        title: 'Free Online Image Resizer (PX, %, CM, MM, Inches) | FileZyro',
-        description: 'Resize JPEG, PNG, WebP, AVIF, and TIFF images individually or in batch.',
-        path: '/image-resizer',
-      });
+      this.seo.applyTool('/image-resizer');
     }
 
     const transferred = this.pendingFiles.consumeFiles();

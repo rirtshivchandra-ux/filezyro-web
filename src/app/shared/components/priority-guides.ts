@@ -1,0 +1,237 @@
+import type { SeoContentPage } from './seo-content.component';
+
+/**
+ * Hand-written guides for the most-used tools. Every statement matches what the tool does today
+ * (which options run in the browser, which use the server). Entries here take precedence over the
+ * shorter generic guides, and the `EXTRAS` below add benefits/limitations to existing utility guides.
+ */
+const SERVER_NOTE =
+  'Exact-size compression uses FileZyro’s server: the image is sent over HTTPS, processed in memory and not saved.';
+
+const compressImageTo = (kb: number, others: number[]): SeoContentPage => ({
+  heading: `Compress an image to ${kb} KB`,
+  intro: `Reduce a JPG, PNG or WebP photo to under ${kb} KB for an application form, email or website that sets that limit. FileZyro lowers the quality step by step until the file fits, and shows you the real size it reached instead of promising one.`,
+  steps: [
+    'Choose your image, or drop it on the page.',
+    `The maximum size is already set to ${kb} KB. Change it, or set a minimum, if your form asks for a range.`,
+    'Press the compress button and wait a few seconds.',
+    'Check the result: original size, new size and how much smaller it is. Download it when it looks right.',
+  ],
+  formatsHeading: 'Formats and limits',
+  formats: 'Accepts JPEG, PNG and WebP (AVIF and TIFF on the main compressor). Output can be JPEG, PNG, WebP or AVIF. Very large originals may be refused by the server’s size limit, and the message says so.',
+  useCases: `Passport-style photos, scanned signatures, ID proofs and certificates for portals with a ${kb} KB cap; attachments that bounce because they are too big.`,
+  privacy: SERVER_NOTE + ' Avoid uploading images you are not comfortable sending.',
+  benefits: [
+    'Shows original size, final size and the percentage saved.',
+    'Tries to keep dimensions and stops at the gentlest quality that fits.',
+    'No sign-up, and nothing is stored after the response.',
+  ],
+  limitations: [
+    `A very detailed or very large image may not reach ${kb} KB without visible quality loss. The tool reports the size it reached.`,
+    'PNG screenshots with lots of colour compress less than photos; converting to JPEG usually helps.',
+    'It does not change your image’s contents, only its encoding and, if you allow it, its dimensions.',
+  ],
+  faqs: [
+    { question: `Will the image still look good at ${kb} KB?`, answer: `For an ordinary photo, usually yes. Text and faces stay readable until the limit gets very tight. If the result looks too soft, try a larger limit or crop the image first so fewer pixels have to be stored.` },
+    { question: 'Does it change the dimensions?', answer: 'Quality is lowered first. Dimensions only shrink if you allow it or if quality alone cannot reach the limit. The result panel shows the final dimensions.' },
+    { question: 'Is my image uploaded?', answer: SERVER_NOTE },
+    { question: 'Can I compress a PDF instead?', answer: 'Yes. Use Compress PDF, which runs entirely in your browser.' },
+  ],
+  related: [
+    ...others.map((k) => ({ label: `Compress an image to ${k} KB`, path: `/compress-image-to-${k}kb` })),
+    { label: 'Compress a PDF', path: '/compress-pdf' },
+    { label: 'Resize an image in centimetres', path: '/resize-image-in-cm' },
+  ].slice(0, 5),
+});
+
+const compressPdfTo = (kb: number | null): SeoContentPage => ({
+  heading: kb ? `Compress a PDF to ${kb} KB` : 'Compress a PDF to a size you choose',
+  intro: kb
+    ? `Bring a PDF under ${kb} KB for an upload form. FileZyro first tries to shrink the file without changing how it looks. If that is not enough, it re-saves each page as a compressed image, picking the gentlest setting that fits.`
+    : 'Set the size a form or email asks for, such as 200 KB or 500 KB, and FileZyro shrinks the PDF to fit. It first tries a lossless rewrite, and only if needed re-saves pages as compressed images.',
+  steps: [
+    'Choose your PDF.',
+    kb ? `The target is set to ${kb} KB. Change it if your form asks for something different.` : 'Pick a target size, or type your own in KB.',
+    'Leave “Allow converting pages to images” on if the PDF is mostly scans or photos. Turn it off if you must keep text selectable.',
+    'Press Compress PDF, then check the before and after size and download the result.',
+  ],
+  formatsHeading: 'How the size is reached',
+  formats: 'Step 1: if the file is already under the target it is returned unchanged. Step 2: a lossless rewrite, which keeps text selectable. Step 3, only if allowed: each page becomes a JPEG at the highest quality that still fits. Works up to 200 pages, and not on password-protected files.',
+  useCases: 'Application and exam forms with a KB limit, scanned certificates, emailing a document that is over the attachment limit.',
+  privacy: 'Everything happens in your browser. The PDF is not uploaded, and nothing is sent to FileZyro’s server.',
+  benefits: [
+    'Runs on your device, so it also works for documents you would rather not upload.',
+    'Uses the gentlest setting that reaches your target rather than a fixed heavy setting.',
+    'Tells you exactly what it did and whether the target was met.',
+  ],
+  limitations: [
+    'Converting pages to images means text can no longer be selected, copied or searched. The page looks the same.',
+    'A PDF with many photo-heavy pages may not reach a very small target; the tool reports the smallest size it could make.',
+    'Password-protected PDFs must be unlocked first, and very long documents (over 200 pages) should be split.',
+  ],
+  faqs: [
+    { question: 'Will the PDF look different?', answer: 'Pages rebuilt as images look the same at normal zoom but can be slightly softer when you zoom in. If the file already fits after the lossless step, nothing about it changes.' },
+    { question: 'Why can’t I select text after compressing?', answer: 'To reach a small size, each page is saved as an image, and images have no text layer. Turn off “Allow converting pages to images” to keep the text, at the cost of a larger file.' },
+    { question: 'Is my PDF uploaded anywhere?', answer: 'No. Compression runs in your browser using your device’s memory, and the file never leaves it.' },
+    { question: 'What if it says the target was not reached?', answer: 'Try a larger target, split the document into parts, or remove pages you do not need with Split & Organize PDF.' },
+  ],
+  related: [
+    { label: 'Merge PDF files', path: '/merge-pdf' },
+    { label: 'Split and organize PDF pages', path: '/split-pdf' },
+    ...(kb === 200 ? [{ label: 'Compress a PDF to 500 KB', path: '/compress-pdf-to-500kb' }] : [{ label: 'Compress a PDF to 200 KB', path: '/compress-pdf-to-200kb' }]),
+    { label: 'Compress an image to 200 KB', path: '/compress-image-to-200kb' },
+  ],
+});
+
+export const PRIORITY_GUIDES: Record<string, SeoContentPage> = {
+  '/compress-image-to-200kb': compressImageTo(200, [100, 50, 20]),
+  '/compress-pdf': compressPdfTo(null),
+  '/compress-pdf-to-200kb': compressPdfTo(200),
+  '/compress-pdf-to-500kb': compressPdfTo(500),
+
+  '/image-compressor': {
+    heading: 'Compress images to an exact size in KB or MB',
+    intro:
+      'Use quality mode to shrink an image quickly in your browser, or target-size mode to make it land under a limit such as 50 KB or 2 MB. Set a maximum, and a minimum if a portal wants a range, and the tool reports the size it actually reached.',
+    steps: [
+      'Add one or more images.',
+      'Choose a preset (10 KB to 2 MB) or type a maximum and optional minimum size.',
+      'Pick an output format. JPEG is smallest for photos; PNG keeps transparency.',
+      'Compress, compare the sizes and download one file or all of them as a ZIP.',
+    ],
+    formatsHeading: 'Formats and modes',
+    formats: 'Input: JPEG, PNG, WebP, AVIF and TIFF. Output: JPEG, PNG, WebP or AVIF. Quality mode runs in your browser. Exact target-size mode runs on FileZyro’s server.',
+    useCases: 'Forms and portals with a size cap, websites that load faster with lighter images, email attachments, and shrinking a batch of photos at once.',
+    privacy: 'Quality mode never uploads your image. Target-size mode sends it to FileZyro’s server over HTTPS, processes it in memory and does not save it. The page shows which mode is active.',
+    benefits: ['Batch processing with a ZIP download.', 'Original and new size side by side, with the percentage saved.', 'Before and after comparison slider.'],
+    limitations: ['Hitting a very small target on a detailed image costs visible quality.', 'Target-size mode needs a connection to the server and is subject to its file-size and rate limits.'],
+    faqs: [
+      { question: 'What is the difference between quality mode and target-size mode?', answer: 'Quality mode applies a quality level you choose, fully in your browser. Target-size mode keeps adjusting until the file fits your limit, which needs the server.' },
+      { question: 'Can I keep the same dimensions?', answer: 'Yes. Quality is reduced first; dimensions are only reduced if you allow it or the limit cannot be met otherwise.' },
+      { question: 'Which format gives the smallest file?', answer: 'For photos, JPEG or WebP. AVIF is smaller still but not every form portal accepts it, so use JPEG when a portal asks for JPG.' },
+    ],
+    related: [
+      { label: 'Compress an image to 50 KB', path: '/compress-image-to-50kb' },
+      { label: 'Compress a PDF', path: '/compress-pdf' },
+      { label: 'Resize an image', path: '/image-resizer' },
+      { label: 'Convert image format', path: '/convert-image' },
+    ],
+  },
+
+  '/image-resizer': {
+    heading: 'Resize an image by pixels, percentage, cm, mm or inches',
+    intro:
+      'Set the exact width and height you need and choose the unit. For print and form sizes, pick centimetres, millimetres or inches with a DPI value, and the pixel size is worked out for you.',
+    steps: [
+      'Add your image or images.',
+      'Choose a unit (pixels, percent, cm, mm or inches) and enter the width and height. Leave “Maintain aspect ratio” ticked to keep proportions when sizing in pixels.',
+      'Set DPI if you are using physical units, for example 300 for print or passport photos, and choose an output format.',
+      'Resize and download. Batches can be downloaded as a ZIP.',
+    ],
+    formatsHeading: 'Units, DPI and formats',
+    formats: 'Units: px, %, cm, mm, in. DPI presets from 96 (screen) to 600 (high-resolution scan). Input: JPEG, PNG, WebP, AVIF, TIFF. Output: keep original, JPEG, PNG, WebP, AVIF or TIFF.',
+    useCases: 'Passport and ID photos in centimetres, social-media and website image sizes in pixels, shrinking many photos by the same percentage.',
+    privacy: 'Resizing by pixels or percent runs in your browser. Physical sizes with DPI embedding, and AVIF or TIFF output, use FileZyro’s server: the image is sent over HTTPS, processed in memory and not saved. The tool shows which mode it is in.',
+    benefits: ['Works in the unit your form uses, not just pixels.', 'Batch resize with one set of settings.', 'Embeds DPI so print sizes come out right.'],
+    limitations: ['Enlarging a small image makes it soft; resizing cannot add detail.', 'Changing proportions stretches the picture unless you crop first.', 'Server-only options need the API to be reachable.'],
+    faqs: [
+      { question: 'How do I resize to 3.5 cm × 4.5 cm?', answer: 'Choose cm, enter 3.5 and 4.5, and set 300 DPI. That produces about 413 × 531 pixels. Some forms also set a file-size limit, so follow with the compressor if needed.' },
+      { question: 'What does DPI change?', answer: 'DPI does not change how sharp a picture looks on screen. It sets the physical size when printed and lets centimetre sizes convert to pixels correctly.' },
+      { question: 'Is my image uploaded?', answer: 'Not for pixel or percentage resizing. Physical units with DPI embedding, AVIF and TIFF use the server.' },
+    ],
+    related: [
+      { label: 'Resize an image in centimetres', path: '/resize-image-in-cm' },
+      { label: 'Compress an image to 50 KB', path: '/compress-image-to-50kb' },
+      { label: 'Passport photo maker', path: '/passport-photo-maker' },
+      { label: 'Crop and rotate', path: '/crop-image' },
+    ],
+  },
+
+  '/merge-pdf': {
+    heading: 'Merge PDF files into one document',
+    intro:
+      'Add two or more PDFs, drag them into the order you want and combine them into a single file. The default mode works entirely in your browser; an optional server mode exists for very large files.',
+    steps: ['Add at least two PDF files.', 'Drag the files into the order you want, or remove ones you do not need.', 'Press Merge PDFs and check the page count.', 'Download the combined PDF.'],
+    formatsHeading: 'What it accepts',
+    formats: 'PDF files in, one PDF out. Page order follows the file order you set. Password-protected PDFs must be unlocked first.',
+    useCases: 'Combining a scanned application with its attachments, joining chapters or invoices, sending one file instead of several.',
+    privacy: 'In the default browser mode the files never leave your device. If you switch the engine to “Server API (Large Files)”, they are sent to FileZyro’s server over HTTPS, processed in memory and not saved.',
+    benefits: ['Private by default: no upload in browser mode.', 'Visible order and page count before you download.', 'No watermark and no sign-up.'],
+    limitations: ['Very large files can exhaust a phone’s memory in browser mode; use the server option or split them.', 'Bookmarks and form fields from the originals may not carry over.'],
+    faqs: [
+      { question: 'Can I change the order after adding files?', answer: 'Yes. Drag the files into the order you want before merging.' },
+      { question: 'Is there a file limit?', answer: 'Browser mode is limited by your device’s memory. The server option has size and request limits, and tells you if a file is refused.' },
+      { question: 'Will the merged PDF be smaller?', answer: 'Not necessarily; it is about the sum of the parts. Run it through Compress PDF if you need a specific size.' },
+    ],
+    related: [
+      { label: 'Compress a PDF', path: '/compress-pdf' },
+      { label: 'Split and organize PDF pages', path: '/split-pdf' },
+      { label: 'Convert JPG images to PDF', path: '/jpg-to-pdf' },
+      { label: 'Add page numbers to a PDF', path: '/add-page-numbers-to-pdf' },
+    ],
+  },
+
+  '/passport-photo-maker': {
+    heading: 'Make a passport or exam photo to size',
+    intro:
+      'Choose a preset or enter your own size, and FileZyro crops, resizes and compresses your photo to match, or lays several copies on a printable A4 sheet. Presets are reference values from the issuing bodies’ published guidance, so check them against your own notice.',
+    steps: ['Choose a clear, front-facing photo.', 'Pick a preset (passport, SSC, UPSC, NEET, JEE, IBPS, PAN and others) or choose custom and enter the size and KB limits.', 'Choose whether to fill the frame (crop the edges) or fit the whole photo on a white canvas.', 'Generate the photo, check the size, and download it, or tick the A4 sheet option for a printable page of copies.'],
+    formatsHeading: 'Settings',
+    formats: 'Width, height and unit (px, cm, mm, in), DPI, minimum and maximum KB, background colour and crop or fit. Accepts JPEG, PNG and WebP; outputs JPEG.',
+    useCases: 'Exam and job applications, passport and visa uploads, PAN and voter ID forms, and printing a sheet of passport photos at home or a print shop.',
+    privacy: 'This tool uses FileZyro’s server. Your photo is sent over HTTPS, processed in memory and not saved. Avoid uploading photos you are not comfortable sending.',
+    benefits: ['Presets for common Indian exams and documents, all editable.', 'Reports the real output size and dimensions.', 'Printable A4 sheet with several copies.'],
+    limitations: ['It resizes and crops; it does not retouch, change your face or change the background content.', 'Presets are reference values, and a portal can still reject a file. Some exams now require a live photo instead of an upload.', 'Needs the server to be reachable.'],
+    faqs: [
+      { question: 'Are the exam sizes official?', answer: 'They are reference values based on published guidance and are not official. Requirements change between notifications, so confirm yours before uploading.' },
+      { question: 'Can it change the background to white?', answer: 'It pads or fills with the background colour you set, but it does not cut a person out of a busy background. Use a plain background when you take the photo.' },
+      { question: 'What if my exam is not listed?', answer: 'Choose Custom and enter the width, height, DPI and KB limits from your notification.' },
+    ],
+    related: [
+      { label: 'Signature resizer', path: '/signature-resizer' },
+      { label: 'SSC photo resizer', path: '/ssc-photo-resizer' },
+      { label: 'UPSC photo resizer', path: '/upsc-photo-resizer' },
+      { label: 'Compress an image to 50 KB', path: '/compress-image-to-50kb' },
+    ],
+  },
+
+  '/signature-resizer': {
+    heading: 'Resize a scanned signature to a form’s exact size',
+    intro:
+      'Scan or photograph your signature on white paper, choose a preset or enter the size your form asks for, and FileZyro resizes and compresses it to fit. A second tab places the front and back of an ID on one A4 PDF page.',
+    steps: ['Add a clear image of your signature in dark ink on white paper.', 'Pick a preset (SSC, UPSC, JEE, IBPS, PAN and others) or choose custom and enter the size and KB limits.', 'Resize, check the output size and dimensions, and download.', 'For an ID, open the Front & Back tab, add both sides and download the A4 PDF.'],
+    formatsHeading: 'Settings',
+    formats: 'Width, height and unit, DPI, minimum and maximum KB. Accepts JPEG, PNG and WebP; outputs JPEG. The ID tool accepts images and produces a single A4 PDF.',
+    useCases: 'Exam and job forms that need a signature upload with a size limit, and portals that want both sides of an ID in one file.',
+    privacy: 'This tool uses FileZyro’s server. Your image is sent over HTTPS, processed in memory and not saved. Avoid uploading documents you are not comfortable sending.',
+    benefits: ['Keeps the strokes as drawn: only size and file size change.', 'Reference presets for common exams, all editable.', 'Front and back of an ID on one A4 page.'],
+    limitations: ['A low-contrast or shadowed scan stays low-contrast; re-scan on plain white paper for the best result.', 'Presets are reference values, not official rules.', 'Needs the server to be reachable.'],
+    faqs: [
+      { question: 'Will it make my signature look different?', answer: 'It only scales and compresses it. Use dark ink on white paper so the strokes stay sharp at the small size.' },
+      { question: 'What if my form wants a different size?', answer: 'Choose Custom and enter the numbers from your form. Presets are only a starting point.' },
+      { question: 'Can I draw a signature instead?', answer: 'Yes. Signature Maker lets you draw or type one and download a transparent PNG.' },
+    ],
+    related: [
+      { label: 'Passport & exam photo maker', path: '/passport-photo-maker' },
+      { label: 'SSC signature resizer', path: '/ssc-signature-resizer' },
+      { label: 'Signature maker', path: '/signature-maker' },
+      { label: 'Compress an image to 20 KB', path: '/compress-image-to-20kb' },
+    ],
+  },
+};
+
+/** Benefits and limitations added onto the existing utility guides, so their other text stays as written. */
+export const GUIDE_EXTRAS: Record<string, Pick<SeoContentPage, 'benefits' | 'limitations'>> = {
+  '/age-calculator': {
+    benefits: ['Exact years, months and days, plus totals in months, weeks, days and hours.', 'Calculate age on any date, such as a form’s cut-off date.', 'Dates in day/month/year order, the way Indian forms write them.'],
+    limitations: ['It is a convenience calculation, not an official document or proof of age.', 'Exam age limits can count from a specific cut-off and may allow relaxations that this tool does not know about.'],
+  },
+  '/json-to-excel': {
+    benefits: ['Nested objects flatten to readable columns, and you choose which to keep and their order.', 'Exports .xlsx or CSV, with protection against spreadsheet formula injection.', 'Private: conversion happens in your browser.'],
+    limitations: ['Limited to 10 MB of JSON and 200,000 rows.', 'Numbers beyond 9,007,199,254,740,991 lose precision because JavaScript stores them as floating point.'],
+  },
+  '/excel-to-json': {
+    benefits: ['Choose sheets, the header row and the output shape (objects, arrays or nested JSON).', 'Keeps leading zeros, text, numbers, booleans and dates.', 'Private: the file is read in your browser.'],
+    limitations: ['Limited to 25 MB and 200,000 rows.', 'Formulas are not run; only their stored values are read.', 'Merged cells and formatting are not represented in JSON.'],
+  },
+};

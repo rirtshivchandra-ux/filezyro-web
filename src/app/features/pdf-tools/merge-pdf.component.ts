@@ -91,11 +91,7 @@ export class MergePdfComponent implements OnInit {
   private abortController?: AbortController;
 
   ngOnInit(): void {
-    this.seo.updatePageMeta({
-      title: 'Merge PDF Files Online Free & Private | FileZyro',
-      description: 'Combine multiple PDF documents in exact order locally in your browser.',
-      path: '/merge-pdf',
-    });
+    this.seo.applyTool('/merge-pdf');
     const transferred = this.pendingFiles.consumeFiles();
     if (transferred.length > 0) this.onFilesAdded(transferred);
   }

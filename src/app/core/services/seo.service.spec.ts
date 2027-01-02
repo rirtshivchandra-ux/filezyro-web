@@ -88,4 +88,49 @@ describe('SeoService', () => {
     expect(document.querySelector('link[rel="canonical"]')).toBeNull();
     expect(document.querySelector('script[type="application/ld+json"]')).toBeNull();
   });
+
+  it('builds a Home > Name trail for information pages and Home > All tools > Name for tools', () => {
+    const seo = TestBed.inject(SeoService);
+    const document = TestBed.inject(DOCUMENT);
+    const trail = () =>
+      JSON.parse(document.getElementById('filezyro-jsonld')!.textContent!)['@graph']
+        .find((n: { '@type': string }) => n['@type'] === 'BreadcrumbList')
+        .itemListElement.map((i: { name: string }) => i.name);
+
+    seo.updatePageMeta({ title: 'About FileZyro | FileZyro', description: 'About.', path: '/about', type: 'about' });
+    expect(trail()).toEqual(['Home', 'About FileZyro']);
+
+    seo.updatePageMeta({ title: 'Merge PDF | FileZyro', description: 'Merge.', path: '/merge-pdf' });
+    expect(trail()).toEqual(['Home', 'All tools', 'Merge PDF']);
+  });
+
+  it('normalises canonicals: no query, hash or trailing slash, and never more than one link', () => {
+    const seo = TestBed.inject(SeoService);
+    const document = TestBed.inject(DOCUMENT);
+    const stale = document.createElement('link');
+    stale.setAttribute('rel', 'canonical');
+    stale.setAttribute('href', 'https://filezyro.com/stale');
+    document.head.append(stale, stale.cloneNode() as HTMLLinkElement);
+
+    seo.updatePageMeta({ title: 'Merge | FileZyro', description: 'Merge.', path: '/merge-pdf/?utm=1#top' });
+
+    const links = document.querySelectorAll('link[rel="canonical"]');
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('https://filezyro.com/merge-pdf');
+  });
+
+  it('adds FAQPage data from the rendered questions, replaces it on the next page and escapes markup', () => {
+    const seo = TestBed.inject(SeoService);
+    const document = TestBed.inject(DOCUMENT);
+    const types = () =>
+      JSON.parse(document.getElementById('filezyro-jsonld')!.textContent!)['@graph'].map((n: { '@type': string }) => n['@type']);
+
+    seo.updatePageMeta({ title: 'A | FileZyro', description: 'A.', path: '/a-tool' });
+    seo.setFaqs([{ question: 'Is it free?', answer: 'Yes </script><b>bold</b>' }]);
+    expect(types()).toEqual(['WebApplication', 'BreadcrumbList', 'FAQPage']);
+    expect(document.getElementById('filezyro-jsonld')!.textContent).not.toContain('</script>');
+
+    seo.updatePageMeta({ title: 'B | FileZyro', description: 'B.', path: '/b-tool' });
+    expect(types()).toEqual(['WebApplication', 'BreadcrumbList']);
+  });
 });
