@@ -4,6 +4,7 @@ import { SeoService } from '../../core/services/seo.service';
 import { ToastService } from '../../core/services/toast.service';
 import { LucideCheck, LucideCopy } from '../icons/lucide-icons';
 import { BreadcrumbsComponent } from './breadcrumbs.component';
+import { ShareBarComponent } from './share-bar.component';
 import { SeoGuideComponent } from './seo-content.component';
 import { GUIDE_EXTRAS } from './priority-guides';
 import { UTILITY_SEO_PAGES } from './utility-seo-content';
@@ -15,13 +16,14 @@ import { UTILITY_SEO_PAGES } from './utility-seo-content';
 @Component({
   selector: 'app-utility-shell',
   standalone: true,
-  imports: [SeoGuideComponent, BreadcrumbsComponent],
+  imports: [SeoGuideComponent, BreadcrumbsComponent, ShareBarComponent],
   template: `
     <div class="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8" [class.max-w-5xl]="!wide()" [class.max-w-7xl]="wide()">
       <app-breadcrumbs [trail]="[{ name: 'All tools', path: '/all-tools' }, { name: tool()?.name ?? '' }]" />
       <header class="mb-6">
         <h1 class="text-xl font-semibold text-[var(--fs-text)] sm:text-2xl">{{ tool()?.name }}</h1>
         <p class="mt-1 max-w-3xl text-[13px] leading-6 text-[var(--fs-text-muted)]">{{ subtitle() }}</p>
+        <app-share-bar class="mt-3 block print:hidden" [title]="tool()?.name ?? ''" />
       </header>
       <ng-content />
       <p class="mt-6 text-[12px] text-[var(--fs-text-subtle)] print:hidden">{{ note() }}</p>

@@ -22,6 +22,8 @@ import {
   LucideX,
 } from '../icons/lucide-icons';
 import { FsTooltipDirective } from '../ui/tooltip.directive';
+import { ShareBarComponent } from './share-bar.component';
+import { SampleFileService } from '../../core/services/sample-file.service';
 import { BreadcrumbsComponent } from './breadcrumbs.component';
 import { ComparisonSliderComponent } from './comparison-slider.component';
 import { ProcessingIndicatorComponent } from './processing-indicator.component';
@@ -48,6 +50,7 @@ export interface ProcessedResultItem {
   standalone: true,
   imports: [
     BreadcrumbsComponent,
+    ShareBarComponent,
     ComparisonSliderComponent,
     ProcessingIndicatorComponent,
     FsTooltipDirective,
@@ -79,6 +82,7 @@ export interface ProcessedResultItem {
           <p class="mt-0.5 text-[13px] text-[var(--fs-text-muted)]">
             {{ subtitle() }}
           </p>
+          <app-share-bar class="mt-2.5 block" [title]="title()" />
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
@@ -146,6 +150,21 @@ export interface ProcessedResultItem {
                   </span>
                 </div>
               </label>
+              @if (sampleKind()) {
+                <div class="mt-3 flex flex-col items-center gap-1 text-center">
+                  <button
+                    type="button"
+                    (click)="trySample()"
+                    [disabled]="sampleBusy()"
+                    class="fs-btn fs-btn-ghost min-h-[44px] sm:min-h-[36px] cursor-pointer"
+                  >
+                    {{ sampleBusy() ? 'Preparing sample...' : 'No file handy? Try with a sample ' + (sampleKind() === 'pdf' ? 'PDF' : 'image') }}
+                  </button>
+                  <p class="text-[11.5px] text-[var(--fs-text-subtle)]">
+                    A test file made in your browser. It is not uploaded unless you run a server tool.
+                  </p>
+                </div>
+              }
             } @else {
               <div class="space-y-3.5">
                 <!-- File Queue Header -->
@@ -294,6 +313,17 @@ export interface ProcessedResultItem {
             [progress]="progress()"
             [errorMessage]="errorMessage()"
           />
+          @if (status() === 'error' && files().length > 0) {
+            <div class="flex flex-wrap gap-2">
+              <button type="button" (click)="requestProcessing()" [disabled]="!canProcess()" class="fs-btn fs-btn-secondary min-h-[44px] sm:min-h-[36px] cursor-pointer">
+                <svg lucideRefreshCw [size]="14" aria-hidden="true"></svg>
+                <span>Try again</span>
+              </button>
+              <button type="button" (click)="resetRequested.emit()" class="fs-btn fs-btn-ghost min-h-[44px] sm:min-h-[36px] cursor-pointer">
+                Start over
+              </button>
+            </div>
+          }
         </div>
       </div>
 
@@ -435,6 +465,7 @@ export interface ProcessedResultItem {
 export class ToolWorkspaceComponent {
   private readonly analytics = inject(AnalyticsService);
   private readonly toast = inject(ToastService);
+  private readonly samples = inject(SampleFileService);
   readonly title = input.required<string>();
   readonly subtitle = input.required<string>();
   readonly accept = input<string>('image/*');
@@ -459,6 +490,9 @@ export class ToolWorkspaceComponent {
   readonly downloadAllZipRequested = output<void>();
 
   readonly dragOver = signal<boolean>(false);
+  readonly sampleBusy = signal<boolean>(false);
+  /** Which example file this tool can take, derived from what it accepts. */
+  readonly sampleKind = computed(() => this.samples.kindFor(this.accept()));
   readonly activeFileId = signal<string | null>(null);
   readonly Math = Math;
   private previousStatus: 'idle' | 'processing' | 'done' | 'error' = 'idle';
@@ -546,6 +580,20 @@ export class ToolWorkspaceComponent {
       this.toast.show('warning', 'Some files were skipped', problems.slice(0, 3).join('; ') + '. ' + this.acceptHint());
     }
     if (accepted.length) this.filesAdded.emit(accepted);
+  }
+
+  async trySample(): Promise<void> {
+    const kind = this.sampleKind();
+    if (!kind || this.sampleBusy()) return;
+    this.sampleBusy.set(true);
+    try {
+      this.analytics.trackToolEvent('tool_sample_file', this.title());
+      this.filesAdded.emit(await this.samples.create(kind, this.multiple() ? 2 : 1));
+    } catch (err) {
+      this.toast.show('error', 'Could not create the sample file', err instanceof Error ? err.message : undefined);
+    } finally {
+      this.sampleBusy.set(false);
+    }
   }
 
   formatSize(bytes: number): string {
