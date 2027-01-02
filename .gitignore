@@ -13,3 +13,6 @@ out-tsc/
 .DS_Store
 Thumbs.db
 .wrangler/
+
+# default output of scripts/seo-http-audit.mjs
+/seo-report-*.csv

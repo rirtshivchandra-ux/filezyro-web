@@ -1,3 +1,4 @@
+import { EXAM_LANDING_META } from '@filesetu/processing-core';
 import type { SeoContentPage } from './seo-content.component';
 
 /**
@@ -178,10 +179,10 @@ export const PRIORITY_GUIDES: Record<string, SeoContentPage> = {
     steps: ['Choose your exam, or “Other exam” to type the sizes from your notification.', 'Add a front-facing photo and a photo or scan of your signature.', 'Optionally tick “Make the photo background white with AI”.', 'Press Make my files, read the checks, and download each file or both as a ZIP.'],
     formatsHeading: 'What it checks',
     formats: 'Dimensions in pixels (cm and mm presets are converted at the preset DPI), file type read from the file itself, and the minimum and maximum KB. Input: JPEG, PNG or WebP. Output: JPEG.',
-    useCases: 'SSC, UPSC, IBPS, JEE, NEET, railway, Bihar D.El.Ed, PAN and passport forms, or any form whose sizes you enter yourself.',
+    useCases: 'SSC, UPSC, IBPS, BPSC, JEE, NEET, railway, Bihar D.El.Ed, PAN and passport forms, or any form whose sizes you enter yourself.',
     privacy: 'Sizing uses FileZyro’s server: the photo and signature are sent over HTTPS, processed in memory and not saved. The optional white-background step runs in your browser with an AI model downloaded from FileZyro; that step uploads nothing.',
     benefits: ['Both files in one step, with a pass or fail per requirement.', 'Optional AI white background, done on your device.', 'Individual downloads or one ZIP.'],
-    limitations: ['Sizes are reference values unless marked verified with a source; always confirm them in your notification.', 'Some exams (for example recent SSC and RRB cycles) capture a live photo at the time of applying or at the centre; an uploaded photo may not be accepted there.', 'It cannot judge content rules such as face visibility, spectacles or signature style.'],
+    limitations: ['Sizes are reference values unless marked verified with a source; always confirm them in your notification.', 'SSC CGL 2026 and BPSC capture the photo live with a camera while you apply, so for those the pack makes only the signature. Other exams (RRB, for example) may also use live capture; check your notice.', 'It cannot judge content rules such as face visibility, spectacles or signature style.'],
     faqs: [
       { question: 'What does “Meets requirement” mean?', answer: 'The downloaded file was measured after processing: its pixel size, file type and KB size match the values shown for your exam. It does not mean the exam body has approved it.' },
       { question: 'My exam is not listed. Can I still use it?', answer: 'Yes. Choose “Other exam (enter sizes)” and type the width, height and KB limits from your notification for both files.' },
@@ -192,6 +193,8 @@ export const PRIORITY_GUIDES: Record<string, SeoContentPage> = {
       { label: 'Passport and exam photo maker', path: '/passport-photo-maker' },
       { label: 'Signature resizer', path: '/signature-resizer' },
       { label: 'Compress an image to 20 KB', path: '/compress-image-to-20kb' },
+      // One hub linking every exam-specific page, which otherwise had only one or two internal links each.
+      ...EXAM_LANDING_META.map((m) => ({ label: m.h1, path: m.route })),
     ],
   },
 

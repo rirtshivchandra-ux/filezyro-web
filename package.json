@@ -20,7 +20,8 @@
     "test:shared": "pnpm build:shared && node --test .shared-build/processing-core/*.test.js worker/*.test.mjs",
     "test:e2e": "playwright test",
     "serve": "node scripts/serve-static.mjs",
-    "seo:audit": "node scripts/seo-audit.mjs"
+    "seo:audit": "node scripts/seo-audit.mjs",
+    "seo:http": "node scripts/seo-http-audit.mjs"
   },
   "dependencies": {
     "@angular/cdk": "^21.2.0",

@@ -17,9 +17,15 @@ export function buildLandingGuide(m: ExamLandingMeta): SeoContentPage {
   const p = m.preset;
   const other = sibling(m);
 
+  const verified = p?.verificationStatus === 'verified';
+  const live = m.liveCaptureSource;
   const intro = p
-    ? `FileZyro’s reference size for the ${m.exam} ${n} is ${describePreset(p)} at ${p.dpi} DPI. ${p.notes} These values are a starting point taken from ${p.sourceName}’s published guidance, not an official rule, and the exact limits can change between notifications.`
-    : `The size and file-size limits for a ${m.exam} ${n} depend on the recruitment or form you are filling in and can change from one notification to the next. FileZyro does not publish a fixed ${m.exam} size because it cannot stand behind one. Instead, copy the numbers from your own notification into the tool, and it will resize and compress the image to match.`;
+    ? verified
+      ? `The ${m.exam} ${n} setting here is ${describePreset(p)} at ${p.dpi} DPI, as stated in ${p.sourceName}${p.examYear ? ` (${p.examYear})` : ''}. ${p.notes} FileZyro checked it on ${p.lastVerifiedDate}. ${p.verificationNote} Limits can change with each notification, so compare it with yours.`
+      : `FileZyro’s reference size for the ${m.exam} ${n} is ${describePreset(p)} at ${p.dpi} DPI. ${p.notes} These values could not be confirmed in an official source, so treat them as a starting point; the exact limits can change between notifications.`
+    : live
+      ? `According to the ${live.sourceName} (${live.year}), ${live.text}. If your ${m.exam} form does ask for a photo file, copy the width, height and KB limits from that notice into the tool and it will resize and compress the image to match. FileZyro shows no fixed size because the notice gives none.`
+      : `The size and file-size limits for a ${m.exam} ${n} depend on the recruitment or form you are filling in and can change from one notification to the next. FileZyro does not publish a fixed ${m.exam} size because it cannot stand behind one. Instead, copy the numbers from your own notification into the tool, and it will resize and compress the image to match.`;
 
   const steps = p
     ? [
@@ -39,13 +45,19 @@ export function buildLandingGuide(m: ExamLandingMeta): SeoContentPage {
     {
       question: p ? `What size is a ${m.exam} ${n}?` : `What size does a ${m.exam} ${n} need to be?`,
       answer: p
-        ? `FileZyro’s reference is ${describePreset(p)}. Treat it as a guide and confirm it in your current ${m.exam} notification, because requirements are updated between exams.`
+        ? verified
+          ? `${p.sourceName}${p.examYear ? ` (${p.examYear})` : ''} gives ${describePreset(p)}. Confirm it in the notice for your own application, because requirements are updated between exams.`
+          : `FileZyro’s reference is ${describePreset(p)}. It is not confirmed in an official source, so check your current ${m.exam} notification, because requirements are updated between exams.`
         : `It depends on the notification for your specific ${m.exam} recruitment, so no fixed size is shown here. Enter the values from your notice and the tool produces a file that matches them.`,
     },
     m.liveCapture
       ? {
           question: `Can I upload a photo, or does ${m.exam} want a live capture?`,
-          answer: `Some recent ${m.exam} processes ask for a photo captured live through a webcam or phone camera instead of an uploaded file. If your notice says so, an uploaded file will not be accepted however it is sized. Read the instructions for your application.`,
+          answer: live
+            ? `For ${m.exam}, the ${live.sourceName} (${live.year}) says ${live.text}. Sit in good light in front of a plain, light wall before you start. Other ${m.exam} forms can differ, so read the instructions for yours.`
+            : p?.liveCapture === 'capture-only'
+              ? `${p.sourceName} says the photo is captured live in the application, so there is no photo file to upload for that exam. Other ${m.exam} forms may still ask for a file; read the instructions for yours.`
+              : `Some recent ${m.exam} processes ask for a photo captured live through a webcam or phone camera instead of an uploaded file. If your notice says so, an uploaded file will not be accepted however it is sized. Read the instructions for your application.`,
         }
       : {
           question: 'What if the file is still too large or too small?',
@@ -65,7 +77,7 @@ export function buildLandingGuide(m: ExamLandingMeta): SeoContentPage {
     heading: `Resizing your ${m.exam} ${n}`,
     intro,
     steps,
-    formatsHeading: p ? 'Reference settings' : 'What you set',
+    formatsHeading: p ? (verified ? 'Settings from the notice' : 'Reference settings') : 'What you set',
     formats: p
       ? `${describePreset(p)} at ${p.dpi} DPI${p.backgroundColor ? `, background ${p.backgroundColor}` : ''}. You can change every value. Accepted inputs: JPEG, PNG and WebP.`
       : 'Width, height and unit (px, cm, mm or inches), DPI, and the minimum and maximum file size in KB. Accepted inputs: JPEG, PNG and WebP; output is JPEG.',
@@ -73,7 +85,7 @@ export function buildLandingGuide(m: ExamLandingMeta): SeoContentPage {
     privacy: 'This tool uses FileZyro’s server. Your image is sent over HTTPS, processed in memory and not saved. Avoid uploading images you are not comfortable sending.',
     benefits: [
       'Shows the real output size and dimensions before you download.',
-      p ? 'Starts from the reference values, so you only change what your notice says differently.' : 'No guessed numbers: the limits come from your own notification.',
+      p ? 'Starts from these values, so you only change what your notice says differently.' : 'No guessed numbers: the limits come from your own notification.',
       'Works on a phone or desktop without installing anything.',
     ],
     limitations: [

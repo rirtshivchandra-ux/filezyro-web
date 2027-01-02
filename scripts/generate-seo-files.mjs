@@ -32,7 +32,8 @@ for (const slug of slugs) {
 const entries = [
   { loc: `${siteUrl}/`, priority: '1.0' },
   { loc: `${siteUrl}/all-tools`, priority: '0.9' },
-  ...TOOL_CATALOG.map((t) => ({ loc: `${siteUrl}${t.route}`, priority: t.popular ? '0.9' : '0.8' })),
+  // Preset shortcuts (canonicalRoute) canonicalise to another page, so only that page is listed.
+  ...TOOL_CATALOG.filter((t) => !t.canonicalRoute).map((t) => ({ loc: `${siteUrl}${t.route}`, priority: t.popular ? '0.9' : '0.8' })),
   ...EXAM_LANDING_PAGES.map((p) => ({ loc: `${siteUrl}${p.route}`, priority: '0.7' })),
   ...SITE_PAGES.map((p) => ({ loc: `${siteUrl}${p.route}`, priority: p.priority, lastmod: SITE_PAGES_UPDATED })),
 ];

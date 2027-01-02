@@ -252,6 +252,8 @@ const FILE_TOOLS: ToolDefinition[] = [
     id: 'compress-pdf-200kb',
     slug: 'compress-pdf-to-200kb',
     route: '/compress-pdf-to-200kb',
+    // Same page and guide as /compress-pdf with a preset target: consolidate to one indexable URL.
+    canonicalRoute: '/compress-pdf',
     name: 'Compress PDF to 200 KB',
     shortDescription: 'Get a PDF under 200 KB for job and exam form uploads.',
     category: 'pdf',
@@ -270,6 +272,8 @@ const FILE_TOOLS: ToolDefinition[] = [
     id: 'compress-pdf-500kb',
     slug: 'compress-pdf-to-500kb',
     route: '/compress-pdf-to-500kb',
+    // Same page and guide as /compress-pdf with a preset target: consolidate to one indexable URL.
+    canonicalRoute: '/compress-pdf',
     name: 'Compress PDF to 500 KB',
     shortDescription: 'Get a PDF under 500 KB for portals with a half-megabyte limit.',
     category: 'pdf',
