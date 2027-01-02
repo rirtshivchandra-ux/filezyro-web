@@ -152,6 +152,17 @@
     box-shadow: var(--fs-shadow-popover);
   }
 
+  /* Clearly visible transparency grid for previews where the output can have transparent pixels. */
+  .fs-transparency-grid {
+    background-color: #ffffff;
+    background-image: repeating-conic-gradient(#d4d4d8 0 25%, #ffffff 0 50%);
+    background-size: 16px 16px;
+  }
+  .dark .fs-transparency-grid {
+    background-color: #3f3f46;
+    background-image: repeating-conic-gradient(#52525b 0 25%, #3f3f46 0 50%);
+  }
+
   .fs-checkerboard {
     background-color: var(--fs-canvas);
     background-image:
@@ -353,6 +364,13 @@
     background-color: var(--fs-surface);
     color: var(--fs-text);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Selected option in a group of radio-style buttons. */
+  .fs-btn[role="radio"][aria-checked="true"] {
+    border-color: var(--fs-primary);
+    background-color: var(--fs-primary-muted);
+    color: var(--fs-primary);
   }
 
   /* Subtle Tags & Kbd */

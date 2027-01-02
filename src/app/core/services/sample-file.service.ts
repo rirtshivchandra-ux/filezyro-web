@@ -1,9 +1,13 @@
 import { Injectable } from '@angular/core';
+import { drawPortrait } from './portrait-sample';
+
+export type SampleKind = 'image' | 'pdf' | 'portrait';
 
 /**
  * Builds small example files in the visitor's own browser so a tool can be tried without hunting for a file.
  * Nothing is downloaded or uploaded: the bytes are generated here. The images are synthetic (gradient, shapes
- * and fine grain so there is something to compress), and they say so on their face.
+ * and fine grain so there is something to compress), and they say so on their face. Portrait samples (for the
+ * background remover) are generated head-and-shoulders pictures of no real person, also labelled as such.
  */
 @Injectable({ providedIn: 'root' })
 export class SampleFileService {
@@ -15,10 +19,10 @@ export class SampleFileService {
     return null;
   }
 
-  async create(kind: 'image' | 'pdf', count: number): Promise<File[]> {
+  async create(kind: SampleKind, count: number): Promise<File[]> {
     const files: File[] = [];
     for (let i = 1; i <= count; i++) {
-      files.push(kind === 'image' ? await this.image(i) : await this.pdf(i));
+      files.push(kind === 'image' ? await this.image(i) : kind === 'portrait' ? await this.portrait(i) : await this.pdf(i));
     }
     return files;
   }
@@ -67,6 +71,19 @@ export class SampleFileService {
     return await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode the sample image.'))), 'image/jpeg', 0.95),
     );
+  }
+
+  private async portrait(n: number): Promise<File> {
+    const canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 1125;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) throw new Error('Your browser could not create the sample image.');
+    drawPortrait(ctx, canvas.width, canvas.height, n);
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode the sample image.'))), 'image/jpeg', 0.92),
+    );
+    return new File([blob], `filezyro-sample-portrait-${n}.jpg`, { type: 'image/jpeg' });
   }
 
   private async image(n: number): Promise<File> {
