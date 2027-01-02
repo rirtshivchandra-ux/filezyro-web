@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TOOL_CATALOG } from '@filesetu/processing-core';
+import { EXAM_LANDING_META, TOOL_CATALOG } from '@filesetu/processing-core';
 import type { ToolCategory, ToolDefinition } from '@filesetu/shared-types';
 import { LucideArrowRight, LucideSearch } from '../../shared/icons/lucide-icons';
 import { SeoService } from '../../core/services/seo.service';
@@ -65,11 +65,26 @@ import { SeoService } from '../../core/services/seo.service';
           </a>
         }
       </div>
+
+      <section class="mt-12" aria-labelledby="exam-sizes-heading">
+        <h2 id="exam-sizes-heading" class="text-lg font-semibold text-[var(--fs-text)]">Exam and form photo &amp; signature sizes</h2>
+        <p class="mt-1 max-w-3xl text-[13px] leading-6 text-[var(--fs-text-muted)]">
+          Each page opens the photo or signature tool ready for that exam. Sizes are reference values: confirm them in your own notification before you upload.
+        </p>
+        <ul class="mt-4 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+          @for (page of examPages; track page.id) {
+            <li>
+              <a [routerLink]="page.route" class="inline-flex min-h-[36px] items-center text-[13.5px] text-[var(--fs-primary)] underline-offset-4 hover:underline">{{ page.h1 }}</a>
+            </li>
+          }
+        </ul>
+      </section>
     </div>
   `,
 })
 export class AllToolsComponent implements OnInit {
   private readonly seo = inject(SeoService);
+  readonly examPages = EXAM_LANDING_META;
   readonly query = signal<string>('');
   readonly activeTab = signal<'all' | ToolCategory>('all');
 

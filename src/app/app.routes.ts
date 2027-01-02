@@ -1,5 +1,5 @@
 import { Route, Routes } from '@angular/router';
-import { SITE_PAGES } from '@filesetu/processing-core';
+import { EXAM_LANDING_PAGES, SITE_PAGES } from '@filesetu/processing-core';
 
 export const routes: Routes = [
   {
@@ -285,6 +285,17 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/utility-tools/word-to-pdf.component').then((m) => m.WordToPdfComponent),
   },
+  // Exam landing pages are the existing photo / signature tools opened with one preset (see landing-pages.ts).
+  ...EXAM_LANDING_PAGES.map(
+    (page): Route => ({
+      path: page.route.replace(/^\//, ''),
+      data: { landing: page.id },
+      loadComponent:
+        page.tool === 'signature'
+          ? () => import('./features/government-tools/signature-document-tool.component').then((m) => m.SignatureDocumentToolComponent)
+          : () => import('./features/government-tools/passport-photo-maker.component').then((m) => m.PassportPhotoMakerComponent),
+    }),
+  ),
   ...SITE_PAGES.map(
     (page): Route => ({
       path: page.route.replace(/^\//, ''),

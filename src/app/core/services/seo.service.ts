@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { TOOL_CATALOG } from '@filesetu/processing-core';
+import { EXAM_LANDING_META, TOOL_CATALOG } from '@filesetu/processing-core';
 import { BrandConfigService } from './brand-config.service';
 import {
   INFO_PAGE_TYPES,
@@ -113,6 +113,23 @@ export class SeoService {
       keywords: tool.keywords,
       structuredDataName: tool.name,
       ...overrides,
+    });
+  }
+
+  /** Same as applyTool for the exam landing pages (their metadata is derived from the preset data). */
+  applyLanding(id: string): void {
+    const page = EXAM_LANDING_META.find((p) => p.id === id);
+    if (!page) return;
+    this.updatePageMeta({
+      title: page.seoTitle,
+      description: page.seoDescription,
+      path: page.route,
+      keywords: page.keywords,
+      structuredDataName: page.h1,
+      breadcrumbs: [
+        { name: 'All tools', path: '/all-tools' },
+        { name: page.h1, path: page.route },
+      ],
     });
   }
 

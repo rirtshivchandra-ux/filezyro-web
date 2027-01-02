@@ -1,8 +1,10 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { GOVERNMENT_DOCUMENT_PRESETS } from '@filesetu/processing-core';
+import { ActivatedRoute } from '@angular/router';
+import { EXAM_LANDING_META, GOVERNMENT_DOCUMENT_PRESETS } from '@filesetu/processing-core';
 import type { GovernmentDocumentPreset, ProcessingProgress } from '@filesetu/shared-types';
-import { LucideDownload, LucideExternalLink, LucideFilePlus2, LucideShieldAlert } from '../../shared/icons/lucide-icons';
+import { LucideDownload, LucideFilePlus2, LucideShieldAlert } from '../../shared/icons/lucide-icons';
+import { PresetInfoComponent } from '../../shared/components/preset-info.component';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { FileProcessingApiService } from '../../core/services/file-processing-api.service';
 import { SeoService } from '../../core/services/seo.service';
@@ -19,7 +21,7 @@ import {
   imports: [
     FormsModule,
     ToolWorkspaceComponent,
-    LucideExternalLink,
+    PresetInfoComponent,
     LucideShieldAlert,
     LucideFilePlus2,
     LucideDownload,
@@ -48,8 +50,8 @@ import {
 
     @if (activeTool() === 'signature') {
       <app-tool-workspace
-        title="Signature Resizer"
-        subtitle="Resize and optimize scanned signatures to exact exam portal dimensions and KB ranges without altering signature strokes."
+        [title]="pageTitle()"
+        [subtitle]="pageSubtitle()"
         accept="image/jpeg,image/png,image/webp"
         acceptHint="Supports JPEG, PNG, WebP · Preserves authentic signature geometry"
         [multiple]="false"
@@ -69,8 +71,8 @@ import {
       >
         <div tool-settings class="space-y-4">
           <div>
-            <label class="fs-label">Signature Preset</label>
-            <select
+            <label for="sigPreset" class="fs-label">Signature Preset</label>
+            <select id="sigPreset"
               [ngModel]="selectedPresetId()"
               (ngModelChange)="onPresetChange($event)"
               class="fs-select"
@@ -83,40 +85,21 @@ import {
           </div>
 
           @if (activePreset(); as p) {
-            <div class="rounded-[8px] border border-[var(--fs-border)] bg-[var(--fs-bg)] p-3 text-[12px] space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-semibold text-[var(--fs-text)]">{{ p.name }}</span>
-                <span class="fs-tag tabular-nums !text-[var(--fs-success)] !bg-[var(--fs-success-muted)] !border-emerald-500/30">
-                  Verified {{ p.lastVerifiedDate }}
-                </span>
-              </div>
-              <p class="text-[var(--fs-text-muted)] tabular-nums">
-                {{ p.width }} × {{ p.height }} {{ p.unit }} &#64; {{ p.dpi }} DPI ·
-                {{ p.minSizeKb ?? 0 }}–{{ p.maxSizeKb ?? '∞' }} KB JPEG
-              </p>
-              <p class="text-[var(--fs-text-muted)]">{{ p.notes }}</p>
-              <p class="text-[11px] text-[var(--fs-text-subtle)]">
-                Source:
-                <a [href]="p.sourceUrl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-medium text-[var(--fs-primary)] hover:underline">
-                  <span>{{ p.sourceName }}</span>
-                  <svg lucideExternalLink [size]="11"></svg>
-                </a>
-              </p>
-            </div>
+            <app-preset-info [preset]="p" />
           }
 
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="fs-label">Width</label>
-              <input type="number" step="any" [ngModel]="width()" (ngModelChange)="width.set(+$event)" class="fs-input !h-8 !text-[12px] tabular-nums" />
+              <label for="sigWidth" class="fs-label">Width</label>
+              <input id="sigWidth" type="number" step="any" [ngModel]="width()" (ngModelChange)="width.set(+$event)" class="fs-input !h-8 !text-[12px] tabular-nums" />
             </div>
             <div>
-              <label class="fs-label">Height</label>
-              <input type="number" step="any" [ngModel]="height()" (ngModelChange)="height.set(+$event)" class="fs-input !h-8 !text-[12px] tabular-nums" />
+              <label for="sigHeight" class="fs-label">Height</label>
+              <input id="sigHeight" type="number" step="any" [ngModel]="height()" (ngModelChange)="height.set(+$event)" class="fs-input !h-8 !text-[12px] tabular-nums" />
             </div>
             <div>
-              <label class="fs-label">Unit</label>
-              <select [ngModel]="unit()" (ngModelChange)="unit.set($event)" class="fs-select !h-8 !text-[12px]">
+              <label for="sigUnit" class="fs-label">Unit</label>
+              <select id="sigUnit" [ngModel]="unit()" (ngModelChange)="unit.set($event)" class="fs-select !h-8 !text-[12px]">
                 <option value="px">px</option>
                 <option value="cm">cm</option>
                 <option value="mm">mm</option>
@@ -127,16 +110,16 @@ import {
 
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="fs-label">DPI</label>
-              <input type="number" [ngModel]="dpi()" (ngModelChange)="dpi.set(+$event)" class="fs-input !h-8 !text-[12px] tabular-nums" />
+              <label for="sigDpi" class="fs-label">DPI</label>
+              <input id="sigDpi" type="number" [ngModel]="dpi()" (ngModelChange)="dpi.set(+$event)" class="fs-input !h-8 !text-[12px] tabular-nums" />
             </div>
             <div>
-              <label class="fs-label">Min KB</label>
-              <input type="number" [ngModel]="minKb()" (ngModelChange)="minKb.set($event ? +$event : null)" class="fs-input !h-8 !text-[12px] tabular-nums" />
+              <label for="sigMin" class="fs-label">Min KB</label>
+              <input id="sigMin" type="number" [ngModel]="minKb()" (ngModelChange)="minKb.set($event ? +$event : null)" class="fs-input !h-8 !text-[12px] tabular-nums" />
             </div>
             <div>
-              <label class="fs-label">Max KB</label>
-              <input type="number" [ngModel]="maxKb()" (ngModelChange)="maxKb.set($event ? +$event : null)" class="fs-input !h-8 !text-[12px] tabular-nums" />
+              <label for="sigMax" class="fs-label">Max KB</label>
+              <input id="sigMax" type="number" [ngModel]="maxKb()" (ngModelChange)="maxKb.set($event ? +$event : null)" class="fs-input !h-8 !text-[12px] tabular-nums" />
             </div>
           </div>
 
@@ -210,6 +193,17 @@ export class SignatureDocumentToolComponent implements OnInit, OnDestroy {
   private readonly seo = inject(SeoService);
   private readonly api = inject(FileProcessingApiService);
   private readonly toast = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
+
+  private readonly landing = EXAM_LANDING_META.find((m) => m.id === this.route.snapshot.data['landing']);
+  readonly pageTitle = signal(this.landing?.h1 ?? 'Signature Resizer');
+  readonly pageSubtitle = signal(
+    this.landing
+      ? this.landing.preset
+        ? `Resize a signature to the ${this.landing.exam} reference size. Check the values against your current notification before you upload.`
+        : `Set the size and KB limits from your ${this.landing.exam} notification, then resize and compress your signature.`
+      : 'Resize and optimize scanned signatures to exact exam portal dimensions and KB ranges without altering signature strokes.',
+  );
 
   readonly activeTool = signal<'signature' | 'front-back'>('signature');
   readonly signaturePresets: GovernmentDocumentPreset[] = GOVERNMENT_DOCUMENT_PRESETS.filter(
@@ -244,6 +238,21 @@ export class SignatureDocumentToolComponent implements OnInit, OnDestroy {
   readonly fbPdfBlob = signal<Blob | null>(null);
 
   ngOnInit(): void {
+    if (this.landing) {
+      this.seo.applyLanding(this.landing.id);
+      if (this.landing.presetId) {
+        this.onPresetChange(this.landing.presetId);
+      } else {
+        this.selectedPresetId.set('custom');
+        this.width.set(4);
+        this.height.set(2);
+        this.unit.set('cm');
+        this.dpi.set(300);
+        this.minKb.set(null);
+        this.maxKb.set(null);
+      }
+      return;
+    }
     this.seo.applyTool('/signature-resizer');
     this.onPresetChange('ssc-signature');
   }

@@ -1,5 +1,6 @@
 import { Component, DestroyRef, OnInit, effect, inject, input, signal } from '@angular/core';
 import { SeoService } from '../../core/services/seo.service';
+import { landingGuideForPath } from '../../features/government-tools/landing-guides';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
@@ -23,6 +24,9 @@ export interface SeoContentPage {
   formats: string;
   useCases: string;
   privacy: string;
+  /** What the tool does well, and where it stops. Rendered as two short lists when present. */
+  benefits?: string[];
+  limitations?: string[];
   faqs: SeoFaq[];
   related: RelatedTool[];
 }
@@ -320,6 +324,26 @@ const PAGES: Record<string, SeoContentPage> = {
               <h3 class="text-sm font-semibold text-[var(--fs-text)]">Common uses</h3>
               <p class="mt-2 text-sm leading-6 text-[var(--fs-text-muted)]">{{ content.useCases }}</p>
             </section>
+            @if (content.benefits?.length) {
+              <section>
+                <h3 class="text-sm font-semibold text-[var(--fs-text)]">Benefits</h3>
+                <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-6 text-[var(--fs-text-muted)]">
+                  @for (b of content.benefits; track b) {
+                    <li>{{ b }}</li>
+                  }
+                </ul>
+              </section>
+            }
+            @if (content.limitations?.length) {
+              <section>
+                <h3 class="text-sm font-semibold text-[var(--fs-text)]">Limitations</h3>
+                <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-6 text-[var(--fs-text-muted)]">
+                  @for (l of content.limitations; track l) {
+                    <li>{{ l }}</li>
+                  }
+                </ul>
+              </section>
+            }
             <section>
               <h3 class="text-sm font-semibold text-[var(--fs-text)]">{{ content.privacyHeading ?? 'File processing and privacy' }}</h3>
               <p class="mt-2 text-sm leading-6 text-[var(--fs-text-muted)]">{{ content.privacy }}</p>
@@ -386,6 +410,6 @@ export class SeoContentComponent implements OnInit {
 
   private getPage(url: string): SeoContentPage | null {
     const path = url.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
-    return PAGES[path] ?? null;
+    return PAGES[path] ?? landingGuideForPath(path);
   }
 }

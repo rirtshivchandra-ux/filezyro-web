@@ -8,3 +8,4 @@ export * from './data-convert.js';
 export * from './json-text.js';
 export * from './site-pages.js';
 export * from './pdf-compress.js';
+export * from './landing-pages.js';

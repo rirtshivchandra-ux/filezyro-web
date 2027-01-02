@@ -13,11 +13,12 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const publicDir = path.join(rootDir, 'public');
 const siteUrl = 'https://filezyro.com';
 
-const { TOOL_CATALOG, SITE_PAGES, SITE_PAGES_UPDATED } = await import(pathToFileURL(path.join(rootDir, '.shared-build', 'processing-core', 'index.js')).href);
+const { TOOL_CATALOG, SITE_PAGES, SITE_PAGES_UPDATED, EXAM_LANDING_PAGES } = await import(pathToFileURL(path.join(rootDir, '.shared-build', 'processing-core', 'index.js')).href);
 
 const toolSlugs = TOOL_CATALOG.map((t) => t.route.replace(/^\//, ''));
 const pageSlugs = SITE_PAGES.map((p) => p.route.replace(/^\//, ''));
-const slugs = [...toolSlugs, ...pageSlugs];
+const landingSlugs = EXAM_LANDING_PAGES.map((p) => p.route.replace(/^\//, ''));
+const slugs = [...toolSlugs, ...pageSlugs, ...landingSlugs];
 const seen = new Set(['', 'all-tools']);
 for (const slug of slugs) {
   if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`Invalid route "/${slug}": use lowercase letters, digits and hyphens only.`);
@@ -32,6 +33,7 @@ const entries = [
   { loc: `${siteUrl}/`, priority: '1.0' },
   { loc: `${siteUrl}/all-tools`, priority: '0.9' },
   ...TOOL_CATALOG.map((t) => ({ loc: `${siteUrl}${t.route}`, priority: t.popular ? '0.9' : '0.8' })),
+  ...EXAM_LANDING_PAGES.map((p) => ({ loc: `${siteUrl}${p.route}`, priority: '0.7' })),
   ...SITE_PAGES.map((p) => ({ loc: `${siteUrl}${p.route}`, priority: p.priority, lastmod: SITE_PAGES_UPDATED })),
 ];
 if (new Set(entries.map((e) => e.loc)).size !== entries.length) throw new Error('Duplicate URL in sitemap entries.');
