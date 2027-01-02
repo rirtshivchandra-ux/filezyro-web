@@ -55,6 +55,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'compress-image-to-200kb',
+    data: { targetKb: 200 },
+    loadComponent: () =>
+      import('./features/image-tools/image-compressor.component').then(
+        (m) => m.ImageCompressorComponent,
+      ),
+  },
+  {
     path: 'crop-image',
     loadComponent: () =>
       import('./features/image-tools/image-editor.component').then((m) => m.ImageEditorComponent),
@@ -86,6 +94,23 @@ export const routes: Routes = [
     path: 'merge-pdf',
     loadComponent: () =>
       import('./features/pdf-tools/merge-pdf.component').then((m) => m.MergePdfComponent),
+  },
+  {
+    path: 'compress-pdf',
+    loadComponent: () =>
+      import('./features/pdf-tools/compress-pdf.component').then((m) => m.CompressPdfComponent),
+  },
+  {
+    path: 'compress-pdf-to-200kb',
+    data: { targetKb: 200 },
+    loadComponent: () =>
+      import('./features/pdf-tools/compress-pdf.component').then((m) => m.CompressPdfComponent),
+  },
+  {
+    path: 'compress-pdf-to-500kb',
+    data: { targetKb: 500 },
+    loadComponent: () =>
+      import('./features/pdf-tools/compress-pdf.component').then((m) => m.CompressPdfComponent),
   },
   {
     path: 'split-pdf',
