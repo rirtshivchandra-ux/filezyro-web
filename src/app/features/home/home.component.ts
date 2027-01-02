@@ -165,7 +165,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
             </div>
 
             <!-- Inline Search & Quick Filter -->
-            <div class="hero-rise flex flex-col gap-2.5 sm:flex-row sm:items-center" style="--i: 2">
+            <div class="hero-rise relative z-20 flex flex-col gap-2.5 sm:flex-row sm:items-center" style="--i: 2">
               <div class="relative flex-1">
                 <svg lucideSearch [size]="15" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fs-text-subtle)]"></svg>
                 <input
@@ -174,8 +174,47 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
                   (ngModelChange)="searchQuery.set($event)"
                   placeholder="Filter tools (e.g. 20 KB, resize cm, merge PDF, passport, PNG to JPG)..."
                   aria-label="Filter FileZyro tools"
+                  aria-controls="hero-search-results"
+                  [attr.aria-expanded]="searchQuery().trim() ? 'true' : 'false'"
+                  autocomplete="off"
+                  enterkeyhint="search"
+                  (keydown.escape)="searchQuery.set('')"
                   class="fs-input fs-glass !pl-9 !h-11"
                 />
+                <!-- Results sit right under the box, so on a phone they are never pushed below the fold -->
+                @if (searchQuery().trim()) {
+                  <div
+                    id="hero-search-results"
+                    class="fs-popover absolute inset-x-0 top-full z-30 mt-1.5 max-h-[min(22rem,55dvh)] overflow-y-auto overscroll-contain p-1.5 animate-fs-pop"
+                    role="region"
+                    aria-label="Matching tools"
+                    aria-live="polite"
+                  >
+                    @for (tool of visibleTools().slice(0, 6); track tool.id) {
+                      <a
+                        [routerLink]="tool.route"
+                        class="flex min-h-[44px] items-center justify-between gap-3 rounded-[8px] px-3 py-2 hover:bg-[var(--fs-surface-subtle)]"
+                      >
+                        <span class="min-w-0">
+                          <span class="block truncate text-[13px] font-medium text-[var(--fs-text)]">{{ tool.name }}</span>
+                          <span class="block truncate text-[12px] text-[var(--fs-text-muted)]">{{ tool.shortDescription }}</span>
+                        </span>
+                        <span class="fs-tag shrink-0 capitalize">{{ tool.category }}</span>
+                      </a>
+                    } @empty {
+                      <p class="p-4 text-center text-[13px] text-[var(--fs-text-muted)]">No tools match "{{ searchQuery() }}".</p>
+                    }
+                    @if (visibleTools().length > 6) {
+                      <button
+                        type="button"
+                        (click)="showAllMatches()"
+                        class="mt-1 flex min-h-[44px] w-full items-center justify-center rounded-[8px] text-[12.5px] font-semibold text-[var(--fs-primary)] hover:bg-[var(--fs-surface-subtle)] cursor-pointer"
+                      >
+                        Show all {{ visibleTools().length }} matches
+                      </button>
+                    }
+                  </div>
+                }
               </div>
               <a routerLink="/smart-assistant" data-magnetic class="fs-btn fs-btn-lg fs-btn-secondary fs-glass shrink-0 group">
                 <svg lucideSparkles [size]="14" class="text-[var(--fs-primary)] transition-transform duration-200 group-hover:rotate-12"></svg>
@@ -230,7 +269,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
     <!-- Main Tool Directory -->
     <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       @if (searchQuery().trim()) {
-        <p class="text-[12px] text-[var(--fs-text-subtle)] tabular-nums" aria-live="polite">
+        <p id="tool-results" tabindex="-1" class="scroll-mt-20 text-[12px] text-[var(--fs-text-subtle)] tabular-nums focus:outline-none" aria-live="polite">
           Showing {{ visibleTools().length }} of {{ allToolsCount }} tools
         </p>
       }
@@ -517,6 +556,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly allToolsCount = TOOL_CATALOG.length;
   readonly heroDragOver = signal<boolean>(false);
   readonly searchQuery = signal<string>('');
+
+  /** Jumps from the quick-results box to the complete match list further down the page. */
+  showAllMatches(): void {
+    const el = document.getElementById('tool-results');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el?.focus({ preventScroll: true });
+  }
   readonly openFaq = signal<number | null>(0);
 
   /** The three areas we want visitors to find first. */

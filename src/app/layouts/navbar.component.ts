@@ -316,7 +316,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
     <!-- Command Palette / Search Dialog -->
     @if (searchOpen()) {
       <div
-        class="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-16 backdrop-blur-[2px] sm:pt-24"
+        class="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-3 pt-3 backdrop-blur-[2px] sm:p-4 sm:pt-24"
         (click)="searchOpen.set(false)"
         role="dialog"
         aria-modal="true"
@@ -333,7 +333,10 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
               type="text"
               [(ngModel)]="searchQuery"
               placeholder="Jump to tool (e.g. 20 KB, passport, merge PDF, resize cm)..."
-              class="h-8 w-full bg-transparent text-[13.5px] text-[var(--fs-text)] placeholder:text-[var(--fs-text-subtle)] focus:outline-none"
+              aria-label="Search tools"
+              autocomplete="off"
+              enterkeyhint="search"
+              class="h-8 w-full bg-transparent text-[16px] sm:text-[13.5px] text-[var(--fs-text)] placeholder:text-[var(--fs-text-subtle)] focus:outline-none"
               autofocus
             />
             <kbd class="fs-kbd hidden sm:inline-flex !text-[var(--fs-text-muted)]">Esc</kbd>
@@ -347,7 +350,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
             </button>
           </div>
 
-          <div class="max-h-80 overflow-y-auto p-1.5">
+          <div class="max-h-[min(20rem,38dvh)] overflow-y-auto overscroll-contain p-1.5 sm:max-h-80">
             @for (tool of filteredSearchTools(); track tool.id) {
               <button
                 type="button"
