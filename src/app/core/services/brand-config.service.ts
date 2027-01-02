@@ -1,12 +1,16 @@
 import { InjectionToken, Injectable, inject } from '@angular/core';
 
+import { SITE_CONTACT } from '@filesetu/processing-core';
+
 export interface BrandConfig {
   brandName: string;
   tagline: string;
   apiBaseUrl: string;
   siteUrl: string;
-  /** Public support address. Empty until one is configured (FILEZYRO_CONTACT_EMAIL at build time); never guessed. */
+  /** Public support address. Fixed at SITE_CONTACT so the prerendered HTML and the hydrated page always agree. */
   contactEmail: string;
+  contactPhoneE164: string;
+  contactPhoneDisplay: string;
 }
 
 /**
@@ -21,12 +25,6 @@ function runtimeApiBaseUrl(): string {
   return typeof value === 'string' && /^(https?:\/\/|\/)/.test(value.trim()) ? value.trim().replace(/\/+$/, '') : fallback;
 }
 
-function runtimeContactEmail(): string {
-  if (typeof window === 'undefined') return '';
-  const value = (window as unknown as { __FILEZYRO_CONFIG__?: { contactEmail?: string } }).__FILEZYRO_CONFIG__?.contactEmail;
-  return typeof value === 'string' && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(value.trim()) ? value.trim() : '';
-}
-
 export const BRAND_CONFIG = new InjectionToken<BrandConfig>('BRAND_CONFIG', {
   providedIn: 'root',
   factory: () => ({
@@ -34,7 +32,9 @@ export const BRAND_CONFIG = new InjectionToken<BrandConfig>('BRAND_CONFIG', {
     tagline: 'Every File. Every Format. One Place.',
     apiBaseUrl: runtimeApiBaseUrl(),
     siteUrl: 'https://filezyro.com',
-    contactEmail: runtimeContactEmail(),
+    contactEmail: SITE_CONTACT.email,
+    contactPhoneE164: SITE_CONTACT.phoneE164,
+    contactPhoneDisplay: SITE_CONTACT.phoneDisplay,
   }),
 });
 
@@ -60,5 +60,13 @@ export class BrandConfigService {
 
   get contactEmail(): string {
     return this.cfg.contactEmail;
+  }
+
+  get contactPhoneE164(): string {
+    return this.cfg.contactPhoneE164;
+  }
+
+  get contactPhoneDisplay(): string {
+    return this.cfg.contactPhoneDisplay;
   }
 }

@@ -51,10 +51,20 @@ test.describe('site pages (about, contact, privacy, terms)', () => {
     await expect(group('Processed on the FileZyro server').getByRole('link', { name: 'Word & Character Counter' })).toHaveCount(0);
   });
 
-  test('contact does not invent an address when none is configured', async ({ page }) => {
+  test('contact shows the owner-supplied email and phone as working links', async ({ page }) => {
     await page.goto('/contact');
-    await expect(page.getByText('has not been published on this site yet')).toBeVisible();
-    await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+    const main = page.locator('#main-content');
+    await expect(main.locator('a[href="mailto:rirtshivchandra@gmail.com"]')).toBeVisible();
+    await expect(main.locator('a[href="tel:+918210196406"]')).toHaveText('+91 82101 96406');
+  });
+
+  test('contact details are in the prerendered HTML and the organisation JSON-LD', async ({ request }) => {
+    const contact = await (await request.get('/contact')).text();
+    expect(contact).toContain('rirtshivchandra@gmail.com');
+    expect(contact).toContain('tel:+918210196406');
+    const home = await (await request.get('/')).text();
+    expect(home).toContain('"contactPoint"');
+    expect(home).toContain('+918210196406');
   });
 
   test('an unknown URL is a real 404 that is not indexable', async ({ request }) => {

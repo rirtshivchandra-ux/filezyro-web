@@ -164,7 +164,18 @@ export class SeoService {
     if (type === 'home') {
       return [
         { '@type': 'WebSite', name: this.brand.brandName, url: siteUrl },
-        { '@type': 'Organization', name: this.brand.brandName, url: siteUrl, logo: socialImageUrl },
+        {
+          '@type': 'Organization',
+          name: this.brand.brandName,
+          url: siteUrl,
+          logo: socialImageUrl,
+          contactPoint: {
+            '@type': 'ContactPoint',
+            contactType: 'customer support',
+            email: this.brand.contactEmail,
+            telephone: this.brand.contactPhoneE164,
+          },
+        },
       ];
     }
 

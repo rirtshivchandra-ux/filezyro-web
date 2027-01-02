@@ -3,8 +3,8 @@ import type { SitePageDefinition } from '@filesetu/processing-core';
 /**
  * Copy for the informational pages. Statements about file handling mirror what the code actually
  * does (see the API's memory-only uploads and the tools' execution-mode switches); update both together.
- * No company name, address or contact detail is invented here: the support email comes from runtime
- * configuration and the page says so when none is configured.
+ * No company name or address is invented here. The email and phone come from SITE_CONTACT, which the
+ * site owner supplied for publication.
  */
 export type PageBlock =
   | { kind: 'p'; text: string }

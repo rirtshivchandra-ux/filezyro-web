@@ -71,16 +71,16 @@ const formatDate = (iso: string): string =>
               }
               @case ('contact') {
                 <div class="mt-3 rounded-[12px] border border-[var(--fs-border)] bg-[var(--fs-surface)] p-4 text-[14.5px] leading-7 text-[var(--fs-text-muted)]">
-                  @if (email(); as address) {
-                    <p>
-                      Email us at
-                      <a [href]="'mailto:' + address" class="font-medium text-[var(--fs-primary)] underline-offset-4 hover:underline">{{ address }}</a>.
-                    </p>
-                  } @else {
-                    <p>
-                      A public support address has not been published on this site yet, so we are not listing one here rather than guess. Please check back soon.
-                    </p>
-                  }
+                  <ul class="space-y-1">
+                    <li>
+                      Email:
+                      <a [href]="'mailto:' + email()" class="font-medium text-[var(--fs-primary)] underline-offset-4 hover:underline">{{ email() }}</a>
+                    </li>
+                    <li>
+                      Phone:
+                      <a [href]="'tel:' + phoneE164()" class="font-medium text-[var(--fs-primary)] underline-offset-4 hover:underline">{{ phoneDisplay() }}</a>
+                    </li>
+                  </ul>
                 </div>
               }
             }
@@ -103,6 +103,8 @@ export class SitePageComponent implements OnInit {
   readonly content = computed(() => SITE_PAGE_CONTENT[this.page().id]);
   readonly legal = computed(() => this.page().id === 'privacy-policy' || this.page().id === 'terms-and-conditions');
   readonly email = computed(() => this.brand.contactEmail);
+  readonly phoneE164 = computed(() => this.brand.contactPhoneE164);
+  readonly phoneDisplay = computed(() => this.brand.contactPhoneDisplay);
 
   readonly groups = computed(() => {
     const byMode = (mode: ToolDefinition['processingLocation']): ToolDefinition[] =>

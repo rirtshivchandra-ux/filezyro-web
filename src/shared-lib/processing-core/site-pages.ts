@@ -2,6 +2,14 @@
  * Informational (non-tool) pages. One list drives the Angular routes, prerendering, the sitemap, the
  * IIS rewrite rule and the footer links, so a page can never be routable but missing from the sitemap.
  */
+/** Public contact details, supplied by the site owner for publication. One place, so the page, footer and JSON-LD agree. */
+export const SITE_CONTACT = {
+  email: 'rirtshivchandra@gmail.com',
+  /** Digits for the tel: link (India, +91). */
+  phoneE164: '+918210196406',
+  phoneDisplay: '+91 82101 96406',
+} as const;
+
 export interface SitePageDefinition {
   id: 'about' | 'contact' | 'privacy-policy' | 'terms-and-conditions';
   route: string;
