@@ -26,11 +26,6 @@ export interface ToolDefinition {
   popular?: boolean;
   /** ISO date (YYYY-MM-DD) the tool was added; drives the "Recently added" list. */
   addedOn?: string;
-  /**
-   * Set when this URL is only a preset shortcut to another tool page with the same content (e.g. a fixed
-   * target size). The page canonicalises to that route and is left out of sitemap.xml.
-   */
-  canonicalRoute?: string;
   seoTitle: string;
   seoDescription: string;
   keywords: string[];

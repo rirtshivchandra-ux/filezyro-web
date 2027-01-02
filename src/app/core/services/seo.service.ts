@@ -111,7 +111,6 @@ export class SeoService {
       title: tool.seoTitle,
       description: tool.seoDescription,
       path: tool.route,
-      ...(tool.canonicalRoute ? { canonical: tool.canonicalRoute } : {}),
       keywords: tool.keywords,
       structuredDataName: tool.name,
       ...overrides,

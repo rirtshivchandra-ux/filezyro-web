@@ -80,15 +80,101 @@ const compressPdfTo = (kb: number | null): SeoContentPage => ({
     { label: 'Merge PDF files', path: '/merge-pdf' },
     { label: 'Split and organize PDF pages', path: '/split-pdf' },
     ...(kb === 200 ? [{ label: 'Compress a PDF to 500 KB', path: '/compress-pdf-to-500kb' }] : [{ label: 'Compress a PDF to 200 KB', path: '/compress-pdf-to-200kb' }]),
+    ...(kb === null ? [{ label: 'Compress a PDF to 500 KB', path: '/compress-pdf-to-500kb' }] : []),
     { label: 'Compress an image to 200 KB', path: '/compress-image-to-200kb' },
   ],
 });
 
+/**
+ * Room per page for a target: the arithmetic the size pages explain. The render ladder (144 DPI down to
+ * about 32 DPI) is PDF_COMPRESSION_RUNGS in processing-core/pdf-compress.ts.
+ */
+const perPage = (kb: number, pages: number): string => `${Math.round(kb / pages)} KB`;
+const PDF_PRIVACY = 'Everything happens in your browser. The PDF is not uploaded, and nothing is sent to FileZyro’s server.';
+
+// The two fixed-size pages share the tool but not the advice: 200 KB usually forces scanned pages to be
+// re-rendered, 500 KB often does not. Each page explains its own budget with worked numbers.
+const COMPRESS_PDF_200: SeoContentPage = {
+  heading: 'Compress a PDF to 200 KB',
+  intro:
+    '200 KB is a tight limit for a PDF. Text exported from a word processor is stored as characters and often fits easily, but every scanned or photographed page is a picture, and one page captured at full phone-camera resolution is usually far bigger than 200 KB on its own. FileZyro first tries a lossless rewrite; for scans it will usually have to re-save each page as a compressed image to get this small, and it tells you which of the two it did.',
+  steps: [
+    'Choose your PDF. The target is already 200 KB.',
+    'Keep “Allow converting pages to images” on for scans and photos; without it, a scanned PDF will rarely reach 200 KB.',
+    'Press Compress PDF and read the result line: it says whether the file was rewritten losslessly or converted, and the final size.',
+    'Open the downloaded file and zoom in on the smallest print before you upload it.',
+  ],
+  formatsHeading: 'How much room each page gets at 200 KB',
+  formats: `The 200 KB is shared by all pages: about ${perPage(200, 1)} for one page, ${perPage(200, 5)} each for 5 pages, ${perPage(200, 10)} each for 10 and ${perPage(200, 20)} each for 20. When pages must be converted, FileZyro tries render resolutions from 144 DPI down to about 32 DPI and keeps the highest one whose whole file fits. Example: a 4-page scanned certificate set has about ${perPage(200, 4)} per page, so it can stay sharper than a 15-page scan, which has about ${perPage(200, 15)} per page.`,
+  useCases: 'Document uploads on application and admission forms that cap each PDF at 200 KB, such as scanned certificates, mark sheets or ID proofs.',
+  privacy: PDF_PRIVACY,
+  benefits: [
+    'Chooses the highest resolution that still fits 200 KB instead of a fixed heavy setting.',
+    'Leaves a file untouched if it is already under 200 KB.',
+    'Runs on your device, which suits ID and certificate scans.',
+  ],
+  limitations: [
+    `At roughly ${perPage(200, 20)} per page or less (about 20 scanned pages), small print is likely to become hard to read. Split long documents or ask whether the form accepts several files.`,
+    'Converted pages lose their text layer, so the text cannot be selected or searched.',
+    'Password-protected PDFs must be unlocked first; the limit is 200 pages.',
+  ],
+  faqs: [
+    { question: 'How many pages fit in 200 KB?', answer: `It depends on what the pages are. A text PDF from Word or Google Docs can fit many pages without any conversion. For scans, each page needs its own share: about ${perPage(200, 5)} per page across 5 pages, ${perPage(200, 10)} across 10. The result panel shows the size reached, so you can check before uploading.` },
+    { question: 'Why did my scanned PDF become unselectable?', answer: 'To reach 200 KB, each scanned page was re-saved as a JPEG image. Scans had no real text to select to begin with, unless they were OCR-processed; if you need the text layer, try the 500 KB page or turn off conversion and accept a larger file.' },
+    { question: 'The result is blurry. What can I do?', answer: 'Remove pages the form does not need (Split & Organize PDF), crop or rescan at a lower resolution with more contrast, or check whether the form allows 500 KB. Fewer pages means more room for each one.' },
+    { question: 'Is my PDF uploaded?', answer: 'No. Compression runs in your browser, and the file never leaves your device.' },
+  ],
+  related: [
+    { label: 'Compress a PDF to 500 KB', path: '/compress-pdf-to-500kb' },
+    { label: 'Compress a PDF to any size', path: '/compress-pdf' },
+    { label: 'Split and organize PDF pages', path: '/split-pdf' },
+    { label: 'Compress an image to 200 KB', path: '/compress-image-to-200kb' },
+  ],
+};
+
+const COMPRESS_PDF_500: SeoContentPage = {
+  heading: 'Compress a PDF to 500 KB',
+  intro:
+    '500 KB gives a PDF two and a half times the room of a 200 KB limit. A document exported from a word processor is often already under it or gets there with the lossless rewrite alone, which keeps the text selectable and the pages unchanged. Scans of a few pages usually fit after conversion at a fairly high resolution. FileZyro tries the lossless route first and only converts pages if it has to.',
+  steps: [
+    'Choose your PDF; the target is set to 500 KB.',
+    'If the PDF is a typed document and you need the text to stay selectable, turn off “Allow converting pages to images” and see whether the lossless rewrite reaches 500 KB.',
+    'For scans, leave conversion on and press Compress PDF.',
+    'Compare the before and after size, then download.',
+  ],
+  formatsHeading: 'How much room each page gets at 500 KB',
+  formats: `Across the whole file: about ${perPage(500, 1)} for one page, ${perPage(500, 5)} each for 5 pages, ${perPage(500, 10)} each for 10 and ${perPage(500, 20)} each for 20. That is enough for most scanned pages to stay at one of the higher render resolutions FileZyro tries (it starts at 144 DPI and steps down to about 32 DPI only as needed). Example: a 10-page scanned report has about ${perPage(500, 10)} per page here, against ${perPage(200, 10)} at a 200 KB limit.`,
+  useCases: 'Portals and email systems with a half-megabyte limit per attachment, multi-page scanned forms, and typed reports that must keep selectable text.',
+  privacy: PDF_PRIVACY,
+  benefits: [
+    'Often reaches 500 KB without converting pages, so text stays searchable.',
+    'When conversion is needed, the larger budget keeps pages sharper than at 200 KB.',
+    'Shows exactly which method was used and the final size.',
+  ],
+  limitations: [
+    `Long photo-heavy documents still thin out: 40 scanned pages leave about ${perPage(500, 40)} each.`,
+    'If pages are converted, the text can no longer be selected or searched.',
+    'Password-protected PDFs must be unlocked first; the limit is 200 pages.',
+  ],
+  faqs: [
+    { question: 'Will my typed PDF keep selectable text at 500 KB?', answer: 'Often, yes. Turn off “Allow converting pages to images” and compress: if the lossless rewrite reaches 500 KB, the text and layout are untouched. If it does not, the result says so and you can decide whether to allow conversion.' },
+    { question: 'What is the difference from the 200 KB page?', answer: `Only the budget. At 500 KB each page of a 10-page scan gets about ${perPage(500, 10)} instead of ${perPage(200, 10)}, so pages are re-rendered at a higher resolution, or not at all.` },
+    { question: 'My PDF is 520 KB. Will it change much?', answer: 'Usually very little. The lossless rewrite alone may remove the extra few kilobytes; if conversion is needed, the gentlest setting that fits is used, and the result says which happened.' },
+    { question: 'Is my PDF uploaded?', answer: 'No. It is processed in your browser and never sent to a server.' },
+  ],
+  related: [
+    { label: 'Compress a PDF to 200 KB', path: '/compress-pdf-to-200kb' },
+    { label: 'Compress a PDF to any size', path: '/compress-pdf' },
+    { label: 'Merge PDF files', path: '/merge-pdf' },
+    { label: 'Split and organize PDF pages', path: '/split-pdf' },
+  ],
+};
+
 export const PRIORITY_GUIDES: Record<string, SeoContentPage> = {
   '/compress-image-to-200kb': compressImageTo(200, [100, 50, 20]),
   '/compress-pdf': compressPdfTo(null),
-  '/compress-pdf-to-200kb': compressPdfTo(200),
-  '/compress-pdf-to-500kb': compressPdfTo(500),
+  '/compress-pdf-to-200kb': COMPRESS_PDF_200,
+  '/compress-pdf-to-500kb': COMPRESS_PDF_500,
 
   '/image-compressor': {
     heading: 'Compress images to an exact size in KB or MB',
