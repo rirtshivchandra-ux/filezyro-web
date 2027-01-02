@@ -124,11 +124,7 @@ export class PdfToImageComponent implements OnInit, OnDestroy {
   private abortController?: AbortController;
 
   ngOnInit(): void {
-    this.seo.updatePageMeta({
-      title: 'PDF to JPG & PNG Converter Online Free | FileZyro',
-      description: 'Convert PDF pages to high-resolution JPG or PNG images in your browser.',
-      path: '/pdf-to-jpg',
-    });
+    this.seo.applyTool('/pdf-to-jpg');
   }
 
   ngOnDestroy(): void {

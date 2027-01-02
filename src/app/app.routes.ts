@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
+import { SITE_PAGES } from '@filesetu/processing-core';
 
 export const routes: Routes = [
   {
@@ -259,6 +260,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/utility-tools/word-to-pdf.component').then((m) => m.WordToPdfComponent),
   },
+  ...SITE_PAGES.map(
+    (page): Route => ({
+      path: page.route.replace(/^\//, ''),
+      data: { sitePage: page.id },
+      loadComponent: () => import('./features/site-pages/site-page.component').then((m) => m.SitePageComponent),
+    }),
+  ),
   {
     path: '**',
     loadComponent: () =>

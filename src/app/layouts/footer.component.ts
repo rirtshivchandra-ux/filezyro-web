@@ -1,14 +1,15 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideArrowUpRight, LucideCheckCircle2 } from '../shared/icons/lucide-icons';
+import { LucideCheckCircle2 } from '../shared/icons/lucide-icons';
 import { AnalyticsService } from '../core/services/analytics.service';
 import { BrandConfigService } from '../core/services/brand-config.service';
+import { SITE_PAGES } from '@filesetu/processing-core';
 import { BrandLogoComponent } from '../shared/components/brand-logo.component';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [RouterLink, BrandLogoComponent, LucideCheckCircle2, LucideArrowUpRight],
+  imports: [RouterLink, BrandLogoComponent, LucideCheckCircle2],
   template: `
     <footer class="border-t border-[var(--fs-border)] bg-[var(--fs-surface)]">
       <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -19,18 +20,18 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
               <app-brand-logo />
             </a>
             <p class="max-w-sm text-[13px] leading-relaxed text-[var(--fs-text-muted)]">
-              Browser-first image processing, PDF organization, and document preparation. Server-assisted jobs run in memory and purge automatically.
+              Browser-first image processing, PDF organization, and document preparation. Tools that need the server process your file in memory and do not save it.
             </p>
             <div
               class="inline-flex items-center gap-2 rounded-[8px] border border-[var(--fs-border)] bg-[var(--fs-bg)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--fs-text)]"
             >
               <svg lucideCheckCircle2 [size]="14" class="shrink-0 text-[var(--fs-success)]" aria-hidden="true"></svg>
-              <span>Zero permanent file storage</span>
+              <span>Uploaded files are never stored</span>
             </div>
           </div>
 
           <!-- Utility Tool Navigation Columns -->
-          <div class="grid grid-cols-1 gap-8 sm:grid-cols-3 lg:col-span-8">
+          <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
             <div>
               <h3 class="text-[11.5px] font-semibold uppercase tracking-wider text-[var(--fs-text)]">
                 Image Tools
@@ -61,24 +62,24 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
 
             <div>
               <h3 class="text-[11.5px] font-semibold uppercase tracking-wider text-[var(--fs-text)]">
-                Documents &amp; API
+                Documents
               </h3>
               <ul class="mt-3 space-y-1.5 text-[13px] text-[var(--fs-text-muted)]">
                 <li><a routerLink="/passport-photo-maker" class="inline-flex min-h-[32px] items-center hover:text-[var(--fs-text)] transition-colors">Passport Photo Maker</a></li>
                 <li><a routerLink="/signature-resizer" class="inline-flex min-h-[32px] items-center hover:text-[var(--fs-text)] transition-colors">Signature Resizer</a></li>
                 <li><a routerLink="/smart-assistant" class="inline-flex min-h-[32px] items-center hover:text-[var(--fs-text)] transition-colors">Smart Assistant</a></li>
                 <li><a routerLink="/all-tools" class="inline-flex min-h-[32px] items-center hover:text-[var(--fs-text)] transition-colors">All Tools Directory</a></li>
-                <li>
-                  <a
-                    href="/api/docs"
-                    target="_blank"
-                    rel="noopener"
-                    class="inline-flex min-h-[32px] items-center gap-1 hover:text-[var(--fs-text)] transition-colors"
-                  >
-                    <span>API Docs</span>
-                    <svg lucideArrowUpRight [size]="13" aria-hidden="true"></svg>
-                  </a>
-                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="text-[11.5px] font-semibold uppercase tracking-wider text-[var(--fs-text)]">
+                FileZyro
+              </h3>
+              <ul class="mt-3 space-y-1.5 text-[13px] text-[var(--fs-text-muted)]">
+                @for (page of sitePages; track page.id) {
+                  <li><a [routerLink]="page.route" class="inline-flex min-h-[32px] items-center hover:text-[var(--fs-text)] transition-colors">{{ page.name }}</a></li>
+                }
               </ul>
             </div>
           </div>
@@ -132,6 +133,7 @@ import { BrandLogoComponent } from '../shared/components/brand-logo.component';
   `,
 })
 export class FooterComponent {
+  readonly sitePages = SITE_PAGES;
   readonly brand = inject(BrandConfigService);
   readonly analytics = inject(AnalyticsService);
   readonly year = new Date().getFullYear();

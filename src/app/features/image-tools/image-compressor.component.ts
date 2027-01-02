@@ -290,17 +290,9 @@ export class ImageCompressorComponent implements OnInit, OnDestroy {
       this.pageSubtitle.set(
         `Optimize photos cleanly under ${presetKb} KB without reducing dimensions unless you allow it.`,
       );
-      this.seo.updatePageMeta({
-        title: `Compress Image to ${presetKb} KB Online Free | FileZyro`,
-        description: `Compress JPG, PNG, and WebP images accurately under ${presetKb} KB with iterative quality optimization.`,
-        path: `/compress-image-to-${presetKb}kb`,
-      });
+      this.seo.applyTool(`/compress-image-to-${presetKb}kb`);
     } else {
-      this.seo.updatePageMeta({
-        title: 'Smart Image Compressor – Compress to Exact KB or MB | FileZyro',
-        description: 'Compress images to 20 KB, 50 KB, 100 KB, or any custom KB/MB size.',
-        path: '/image-compressor',
-      });
+      this.seo.applyTool('/image-compressor');
     }
 
     const transferred = this.pendingFiles.consumeFiles();

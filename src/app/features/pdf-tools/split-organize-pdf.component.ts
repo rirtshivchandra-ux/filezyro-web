@@ -317,11 +317,7 @@ export class SplitOrganizePdfComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.seo.updatePageMeta({
-      title: 'Split & Organize PDF Pages Visually | FileZyro',
-      description: 'Reorder, rotate, delete, duplicate, split, resize, number, and watermark PDF pages in your browser.',
-      path: '/split-pdf',
-    });
+    this.seo.applyTool('/split-pdf');
     const transferred = this.pendingFiles.consumeFiles();
     if (transferred.length > 0) void this.onFilesAdded(transferred);
   }

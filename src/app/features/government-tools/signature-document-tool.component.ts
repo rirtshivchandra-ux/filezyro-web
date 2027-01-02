@@ -244,11 +244,7 @@ export class SignatureDocumentToolComponent implements OnInit, OnDestroy {
   readonly fbPdfBlob = signal<Blob | null>(null);
 
   ngOnInit(): void {
-    this.seo.updatePageMeta({
-      title: 'Signature Resizer & Front-Back Document PDF Tool | FileZyro',
-      description: 'Resize signatures for SSC, UPSC, RRB, IBPS, JEE, PAN, and combine front/back documents onto one PDF page.',
-      path: '/signature-resizer',
-    });
+    this.seo.applyTool('/signature-resizer');
     this.onPresetChange('ssc-signature');
   }
 

@@ -1,4 +1,5 @@
-import { Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, effect, inject, input, signal } from '@angular/core';
+import { SeoService } from '../../core/services/seo.service';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
@@ -350,7 +351,13 @@ const PAGES: Record<string, SeoContentPage> = {
   `,
 })
 export class SeoGuideComponent {
+  private readonly seo = inject(SeoService);
   readonly page = input.required<SeoContentPage>();
+
+  constructor() {
+    // FAQPage structured data is generated from the exact questions rendered below, so markup and page text cannot drift.
+    effect(() => this.seo.setFaqs(this.page().faqs));
+  }
 }
 
 @Component({

@@ -199,26 +199,14 @@ export class ImageConverterComponent implements OnInit, OnDestroy {
       this.targetFormat.set('jpeg');
       this.pageTitle.set('PNG to JPG Converter');
       this.pageSubtitle.set('Convert PNG images into lightweight, universally compatible JPEG files.');
-      this.seo.updatePageMeta({
-        title: 'PNG to JPG Converter Online Free | FileZyro',
-        description: 'Convert PNG files to JPG instantly in your browser.',
-        path: '/png-to-jpg',
-      });
+      this.seo.applyTool('/png-to-jpg');
     } else if (presetRoute === 'webp-to-jpg') {
       this.targetFormat.set('jpeg');
       this.pageTitle.set('WebP to JPG Converter');
       this.pageSubtitle.set('Convert WebP images into standard JPG files in seconds.');
-      this.seo.updatePageMeta({
-        title: 'WebP to JPG Converter Online Free | FileZyro',
-        description: 'Convert WebP files to standard JPG images fast and privately.',
-        path: '/webp-to-jpg',
-      });
+      this.seo.applyTool('/webp-to-jpg');
     } else {
-      this.seo.updatePageMeta({
-        title: 'Image Format Converter (JPEG, PNG, WebP, AVIF, TIFF) | FileZyro',
-        description: 'Convert images across JPEG, PNG, WebP, AVIF, and TIFF formats.',
-        path: '/convert-image',
-      });
+      this.seo.applyTool('/convert-image');
     }
   }
 

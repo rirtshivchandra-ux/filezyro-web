@@ -182,12 +182,7 @@ export class PassportPhotoMakerComponent implements OnInit, OnDestroy {
   private abortController?: AbortController;
 
   ngOnInit(): void {
-    this.seo.updatePageMeta({
-      title: 'Indian Passport & Exam Photo Maker (SSC, UPSC, NEET, JEE, PAN) | FileZyro',
-      description:
-        'Prepare passport-style photos, printable sheets, and images using editable size presets. Confirm current requirements with the destination organization.',
-      path: '/passport-photo-maker',
-    });
+    this.seo.applyTool('/passport-photo-maker');
     this.onPresetChange('passport-india-photo');
   }
 

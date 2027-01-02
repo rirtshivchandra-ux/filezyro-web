@@ -1,9 +1,9 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { TOOL_CATALOG } from '@filesetu/processing-core';
-import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/services/seo.service';
 import { ToastService } from '../../core/services/toast.service';
 import { LucideCheck, LucideCopy } from '../icons/lucide-icons';
+import { BreadcrumbsComponent } from './breadcrumbs.component';
 import { SeoGuideComponent } from './seo-content.component';
 import { UTILITY_SEO_PAGES } from './utility-seo-content';
 
@@ -14,18 +14,10 @@ import { UTILITY_SEO_PAGES } from './utility-seo-content';
 @Component({
   selector: 'app-utility-shell',
   standalone: true,
-  imports: [SeoGuideComponent, RouterLink],
+  imports: [SeoGuideComponent, BreadcrumbsComponent],
   template: `
     <div class="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8" [class.max-w-5xl]="!wide()" [class.max-w-7xl]="wide()">
-      <nav aria-label="Breadcrumb" class="mb-3 text-[12px] text-[var(--fs-text-muted)] print:hidden">
-        <ol class="flex flex-wrap items-center gap-1.5">
-          <li><a routerLink="/" class="hover:text-[var(--fs-text)] hover:underline">Home</a></li>
-          <li aria-hidden="true">/</li>
-          <li><a routerLink="/all-tools" class="hover:text-[var(--fs-text)] hover:underline">All Tools</a></li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" class="text-[var(--fs-text)]">{{ tool()?.name }}</li>
-        </ol>
-      </nav>
+      <app-breadcrumbs [trail]="[{ name: 'All tools', path: '/all-tools' }, { name: tool()?.name ?? '' }]" />
       <header class="mb-6">
         <h1 class="text-xl font-semibold text-[var(--fs-text)] sm:text-2xl">{{ tool()?.name }}</h1>
         <p class="mt-1 max-w-3xl text-[13px] leading-6 text-[var(--fs-text-muted)]">{{ subtitle() }}</p>
@@ -54,12 +46,7 @@ export class UtilityShellComponent implements OnInit {
   ngOnInit(): void {
     const t = this.tool();
     if (!t) return;
-    this.seo.updatePageMeta({
-      title: t.seoTitle,
-      description: t.seoDescription,
-      path: t.route,
-      keywords: t.keywords,
-    });
+    this.seo.applyTool(t.route);
   }
 }
 

@@ -18,9 +18,19 @@ if (apiBaseUrl && !/^https?:\/\/[^\s]+$/.test(apiBaseUrl)) {
   console.error('FILEZYRO_API_BASE_URL must be an absolute http(s) URL, e.g. https://api.filezyro.com/api/v1.');
   process.exit(1);
 }
-const config = JSON.stringify(apiBaseUrl ? { ga4MeasurementId: measurementId, apiBaseUrl } : { ga4MeasurementId: measurementId });
+// Optional: public support address shown on /contact. Left empty rather than guessed.
+const contactEmail = (process.env['FILEZYRO_CONTACT_EMAIL'] ?? '').trim();
+if (contactEmail && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(contactEmail)) {
+  console.error('FILEZYRO_CONTACT_EMAIL must be a valid email address.');
+  process.exit(1);
+}
+const config = JSON.stringify({
+  ga4MeasurementId: measurementId,
+  ...(apiBaseUrl ? { apiBaseUrl } : {}),
+  ...(contactEmail ? { contactEmail } : {}),
+});
 writeFileSync(outputPath, `window.__FILEZYRO_CONFIG__ = Object.freeze(${config});\n`, 'utf8');
-console.log(`Wrote browser runtime config (${measurementId ? 'GA4 configured' : 'GA4 disabled'}, API: ${apiBaseUrl || 'same-origin /api/v1'}).`);
+console.log(`Wrote browser runtime config (${measurementId ? 'GA4 configured' : 'GA4 disabled'}, API: ${apiBaseUrl || 'same-origin /api/v1'}, contact email: ${contactEmail ? 'configured' : 'not set'}).`);
 
 // Deployment marker: curl https://filezyro.com/version.json to confirm which build is live.
 let commit = 'unknown';

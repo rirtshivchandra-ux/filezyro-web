@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { formatBytes } from '@filesetu/processing-core';
 import type {
   FileOutputMetadata,
@@ -10,7 +9,6 @@ import { AnalyticsService } from '../../core/services/analytics.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
   LucideArchive,
-  LucideArrowLeft,
   LucideCheckCircle2,
   LucideCpu,
   LucideDownload,
@@ -24,6 +22,7 @@ import {
   LucideX,
 } from '../icons/lucide-icons';
 import { FsTooltipDirective } from '../ui/tooltip.directive';
+import { BreadcrumbsComponent } from './breadcrumbs.component';
 import { ComparisonSliderComponent } from './comparison-slider.component';
 import { ProcessingIndicatorComponent } from './processing-indicator.component';
 
@@ -48,11 +47,10 @@ export interface ProcessedResultItem {
   selector: 'app-tool-workspace',
   standalone: true,
   imports: [
-    RouterLink,
+    BreadcrumbsComponent,
     ComparisonSliderComponent,
     ProcessingIndicatorComponent,
     FsTooltipDirective,
-    LucideArrowLeft,
     LucideUpload,
     LucideFile,
     LucideTrash2,
@@ -74,14 +72,7 @@ export interface ProcessedResultItem {
       <!-- Compact Workspace Header Bar -->
       <div class="mb-5 flex flex-col gap-3 border-b border-[var(--fs-border)] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="min-w-0">
-          <div class="flex items-center gap-2 text-[12px] text-[var(--fs-text-muted)]">
-            <a routerLink="/all-tools" class="inline-flex min-h-[32px] items-center gap-1 hover:text-[var(--fs-text)] transition-colors">
-              <svg lucideArrowLeft [size]="12" aria-hidden="true"></svg>
-              <span>All Tools</span>
-            </a>
-            <span aria-hidden="true">/</span>
-            <span class="text-[var(--fs-text)]">{{ title() }}</span>
-          </div>
+          <app-breadcrumbs [trail]="[{ name: 'All tools', path: '/all-tools' }, { name: title() }]" />
           <h1 class="mt-0.5 text-xl font-semibold text-[var(--fs-text)] sm:text-2xl">
             {{ title() }}
           </h1>
@@ -93,7 +84,7 @@ export interface ProcessedResultItem {
         <div class="flex shrink-0 items-center gap-2">
           <span
             class="fs-tag !text-[var(--fs-text)]"
-            [fsTooltip]="executionMode() === 'browser' ? 'Runs locally in your browser without uploading' : 'Processed in server memory and purged immediately'"
+            [fsTooltip]="executionMode() === 'browser' ? 'Runs locally in your browser without uploading' : 'Sent to the FileZyro server over HTTPS, processed in memory and not saved'"
           >
             @if (executionMode() === 'browser') {
               <svg lucideCpu [size]="13" class="text-[var(--fs-primary)]" aria-hidden="true"></svg>

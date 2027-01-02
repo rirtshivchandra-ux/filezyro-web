@@ -210,11 +210,7 @@ export class ImageEditorComponent implements OnInit, OnDestroy {
   private abortController?: AbortController;
 
   ngOnInit(): void {
-    this.seo.updatePageMeta({
-      title: 'Crop, Rotate, Adjust & Watermark Image Online | FileZyro',
-      description: 'Crop, rotate, flip, sharpen, adjust brightness/contrast/saturation, strip EXIF metadata, and watermark images.',
-      path: '/crop-image',
-    });
+    this.seo.applyTool('/crop-image');
   }
 
   ngOnDestroy(): void {

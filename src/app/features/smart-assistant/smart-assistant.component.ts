@@ -162,11 +162,7 @@ export class SmartAssistantComponent implements OnInit, OnDestroy {
   private abortController?: AbortController;
 
   ngOnInit(): void {
-    this.seo.updatePageMeta({
-      title: 'Smart File Assistant – Natural Language File Processing | FileZyro',
-      description: 'Describe resize, DPI, format, and KB limits in plain English and process automatically.',
-      path: '/smart-assistant',
-    });
+    this.seo.applyTool('/smart-assistant');
     void this.analyzeInstruction();
   }
 
