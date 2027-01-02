@@ -82,7 +82,7 @@ Manually checked against the running API: non-image renamed `.jpg` → 400 `INVA
 
 ## 8. Remaining issues and manual actions
 
-1. ~~Contact details~~ Done: email and phone supplied by the owner are published (see `SITE_CONTACT` in `processing-core/site-pages.ts`). Confirm you want both public; the phone is assumed to be +91.
+1. ~~Contact details~~ Done: email and phone supplied by the owner are published (see `SITE_CONTACT` in `processing-core/site-pages.ts`). The +91 country code was confirmed by the owner on 2 Jan 2027.
 2. **Legal review:** privacy policy and terms describe how the tools actually behave (checked against the code), but they are not legal advice. Terms now name **India as the governing law, proposed and pending owner confirmation and legal review**. No court is named: confirm the jurisdiction (city/state courts) and add it in `site-page-content.ts` (section `law`) before publishing. Consider a grievance officer contact if your legal review asks for one.
 3. **Exam presets:** 12 are now marked *Checked in official notice* (the notice PDF and year are shown); the rest are labelled *Reference values*. See section 11. Still unverified: RRB, Bihar D.El.Ed, UTIITSL PAN, domestic passport KB limit, Voter ID, and the UPSC OTR pixel sizes. Re-check each preset when a new notification is published.
 4. **Hindi covers the interface only.** Tool names and descriptions, SEO guides, page titles, engine progress messages and some tool-specific settings labels are English. There are no `/hi/` URLs or hreflang tags, so Hindi is not separately indexable.
