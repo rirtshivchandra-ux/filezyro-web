@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import {
   Component,
   ElementRef,
@@ -86,6 +87,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
   selector: 'app-home',
   standalone: true,
   imports: [
+    TranslatePipe,
     NgTemplateOutlet,
     RouterLink,
     FormsModule,
@@ -172,8 +174,8 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
                   type="text"
                   [ngModel]="searchQuery()"
                   (ngModelChange)="searchQuery.set($event)"
-                  placeholder="Filter tools (e.g. 20 KB, resize cm, merge PDF, passport, PNG to JPG)..."
-                  aria-label="Filter FileZyro tools"
+                  [placeholder]="'home.filterPlaceholder' | t"
+                  [attr.aria-label]="'home.filterLabel' | t"
                   aria-controls="hero-search-results"
                   [attr.aria-expanded]="searchQuery().trim() ? 'true' : 'false'"
                   autocomplete="off"
@@ -187,7 +189,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
                     id="hero-search-results"
                     class="fs-popover absolute inset-x-0 top-full z-30 mt-1.5 max-h-[min(22rem,55dvh)] overflow-y-auto overscroll-contain p-1.5 animate-fs-pop"
                     role="region"
-                    aria-label="Matching tools"
+                    [attr.aria-label]="'home.matching' | t"
                     aria-live="polite"
                   >
                     @for (tool of visibleTools().slice(0, 6); track tool.id) {
@@ -202,7 +204,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
                         <span class="fs-tag shrink-0 capitalize">{{ tool.category }}</span>
                       </a>
                     } @empty {
-                      <p class="p-4 text-center text-[13px] text-[var(--fs-text-muted)]">No tools match "{{ searchQuery() }}".</p>
+                      <p class="p-4 text-center text-[13px] text-[var(--fs-text-muted)]">{{ 'home.noMatch' | t: { q: searchQuery() } }}</p>
                     }
                     @if (visibleTools().length > 6) {
                       <button
@@ -210,7 +212,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
                         (click)="showAllMatches()"
                         class="mt-1 flex min-h-[44px] w-full items-center justify-center rounded-[8px] text-[12.5px] font-semibold text-[var(--fs-primary)] hover:bg-[var(--fs-surface-subtle)] cursor-pointer"
                       >
-                        Show all {{ visibleTools().length }} matches
+                        {{ 'home.showAll' | t: { n: visibleTools().length } }}
                       </button>
                     }
                   </div>
@@ -218,7 +220,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
               </div>
               <a routerLink="/smart-assistant" data-magnetic class="fs-btn fs-btn-lg fs-btn-secondary fs-glass shrink-0 group">
                 <svg lucideSparkles [size]="14" class="text-[var(--fs-primary)] transition-transform duration-200 group-hover:rotate-12"></svg>
-                <span>Smart Assistant</span>
+                <span>{{ 'home.assistant' | t }}</span>
               </a>
             </div>
           </div>
@@ -270,7 +272,7 @@ const CATEGORY_META: Array<{ key: ToolCategory; tab: string; title: string; desc
     <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       @if (searchQuery().trim()) {
         <p id="tool-results" tabindex="-1" class="scroll-mt-20 text-[12px] text-[var(--fs-text-subtle)] tabular-nums focus:outline-none" aria-live="polite">
-          Showing {{ visibleTools().length }} of {{ allToolsCount }} tools
+          {{ 'home.showing' | t: { n: visibleTools().length, total: allToolsCount } }}
         </p>
       }
 

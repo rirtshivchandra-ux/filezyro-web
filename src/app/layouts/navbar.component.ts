@@ -36,6 +36,10 @@ import {
   LucideX,
 } from '../shared/icons/lucide-icons';
 import { ThemeService } from '../core/services/theme.service';
+import { I18nService } from '../core/i18n/i18n.service';
+import { TranslatePipe } from '../core/i18n/translate.pipe';
+import type { TranslationKey } from '../core/i18n/en';
+import { LanguageSwitcherComponent } from '../shared/components/language-switcher.component';
 import { BrandLogoComponent } from '../shared/components/brand-logo.component';
 import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
 
@@ -43,6 +47,8 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
   selector: 'app-navbar',
   standalone: true,
   imports: [
+    TranslatePipe,
+    LanguageSwitcherComponent,
     NgTemplateOutlet,
     RouterLink,
     RouterLinkActive,
@@ -75,7 +81,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
     <header class="sticky top-0 z-40 border-b border-[var(--fs-border)] fs-glass-bar">
       <nav
         class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8"
-        aria-label="Primary navigation"
+        [attr.aria-label]="'nav.primary' | t"
       >
         <!-- Left: Brand + Desktop Category Navigation -->
         <div class="flex min-w-0 items-center gap-6">
@@ -94,7 +100,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
               [routerLinkActiveOptions]="{ exact: true }"
               class="rounded-[8px] border border-transparent px-3 py-1.5 text-[13px] font-medium text-[var(--fs-text-muted)] hover:bg-[var(--fs-surface-subtle)] hover:text-[var(--fs-text)] transition-colors"
             >
-              Home
+              {{ 'nav.home' | t }}
             </a>
 
             @for (cat of navCategories; track cat.key; let i = $index) {
@@ -113,7 +119,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
                   [class.border-[var(--fs-border)]]="activeMegaMenu() === cat.key"
                   [class.text-[var(--fs-text)]]="activeMegaMenu() === cat.key"
                 >
-                  <span>{{ cat.label }}</span>
+                  <span>{{ catLabel(cat.key) }}</span>
                   <svg
                     lucideChevronDown
                     [size]="13"
@@ -130,7 +136,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
               routerLinkActive="bg-[var(--fs-surface-subtle)] text-[var(--fs-text)] border-[var(--fs-border)]"
               class="rounded-[8px] border border-transparent px-3 py-1.5 text-[13px] font-medium text-[var(--fs-text-muted)] hover:bg-[var(--fs-surface-subtle)] hover:text-[var(--fs-text)] transition-colors"
             >
-              All Tools
+              {{ 'nav.allTools' | t }}
             </a>
           </div>
         </div>
@@ -141,19 +147,19 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
             type="button"
             (click)="openSearch()"
             class="inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-[10px] border border-[var(--fs-border)] bg-[var(--fs-surface)] px-3 text-[12.5px] font-medium text-[var(--fs-text-muted)] hover:border-[var(--fs-border-strong)] hover:text-[var(--fs-text)] transition-colors cursor-pointer lg:h-9"
-            aria-label="Search tools"
+            [attr.aria-label]="'nav.searchLabel' | t"
           >
             <svg lucideSearch [size]="15" aria-hidden="true"></svg>
-            <span class="hidden xl:inline">Search tools...</span>
+            <span class="hidden xl:inline">{{ 'nav.searchTools' | t }}</span>
             <kbd class="fs-kbd hidden !text-[var(--fs-text-muted)]">Ctrl K</kbd>
           </button>
 
           <button
             type="button"
             (click)="themeService.toggle()"
-            [fsTooltip]="themeService.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+            [fsTooltip]="themeService.theme() === 'dark' ? ('nav.lightMode' | t) : ('nav.darkMode' | t)"
             class="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--fs-border)] bg-[var(--fs-surface)] text-[var(--fs-text-muted)] hover:border-[var(--fs-border-strong)] hover:text-[var(--fs-text)] transition-colors cursor-pointer lg:h-9 lg:w-9"
-            [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+            [attr.aria-label]="themeService.theme() === 'dark' ? ('nav.lightMode' | t) : ('nav.darkMode' | t)"
           >
             @if (themeService.theme() === 'dark') {
               <svg lucideSun [size]="16" aria-hidden="true"></svg>
@@ -162,13 +168,15 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
             }
           </button>
 
+          <app-language-switcher variant="compact" />
+
           <button
             type="button"
             (click)="mobileOpen.set(!mobileOpen())"
             [attr.aria-expanded]="mobileOpen()"
             aria-controls="mobile-nav-drawer"
             class="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--fs-border)] bg-[var(--fs-surface)] text-[var(--fs-text)] hover:border-[var(--fs-border-strong)] transition-colors cursor-pointer lg:hidden"
-            aria-label="Toggle navigation menu"
+            [attr.aria-label]="'nav.toggleMenu' | t"
           >
             @if (mobileOpen()) {
               <svg lucideX [size]="18" aria-hidden="true"></svg>
@@ -191,10 +199,10 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
             <div class="mb-3 flex items-center justify-between border-b border-[var(--fs-border)] pb-2.5">
               <div class="flex items-center gap-2">
                 <p class="text-[11.5px] font-semibold uppercase tracking-wider text-[var(--fs-text-muted)]">
-                  {{ categoryLabel(catKey) }} Tools
+                  {{ 'nav.categoryTools' | t: { name: categoryLabel(catKey) } }}
                 </p>
                 <span class="fs-tag tabular-nums !text-[var(--fs-text-muted)]">
-                  {{ megaMenuTools().length }} tools
+                  {{ 'nav.toolsCount' | t: { n: megaMenuTools().length } }}
                 </span>
               </div>
               <a
@@ -202,7 +210,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
                 (click)="activeMegaMenu.set(null)"
                 class="inline-flex items-center gap-1 rounded-[6px] px-2 py-1 text-[12px] font-medium text-[var(--fs-primary)] hover:bg-[var(--fs-primary-muted)] transition-colors"
               >
-                <span>Browse all tools</span>
+                <span>{{ 'nav.browseAll' | t }}</span>
                 <svg lucideArrowRight [size]="12" aria-hidden="true"></svg>
               </a>
             </div>
@@ -251,7 +259,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
               (click)="mobileOpen.set(false)"
               class="flex min-h-[44px] items-center justify-between rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-[var(--fs-text-muted)] hover:bg-[var(--fs-surface-subtle)] hover:text-[var(--fs-text)] transition-colors"
             >
-              <span>Home</span>
+              <span>{{ 'nav.home' | t }}</span>
             </a>
             <a
               routerLink="/image-resizer"
@@ -260,7 +268,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
               class="flex min-h-[44px] items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-[var(--fs-text-muted)] hover:bg-[var(--fs-surface-subtle)] hover:text-[var(--fs-text)] transition-colors"
             >
               <svg lucideImage [size]="15" aria-hidden="true"></svg>
-              <span>Image Tools</span>
+              <span>{{ 'nav.imageTools' | t }}</span>
             </a>
             <a
               routerLink="/merge-pdf"
@@ -269,7 +277,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
               class="flex min-h-[44px] items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-[var(--fs-text-muted)] hover:bg-[var(--fs-surface-subtle)] hover:text-[var(--fs-text)] transition-colors"
             >
               <svg lucideFiles [size]="15" aria-hidden="true"></svg>
-              <span>PDF Tools</span>
+              <span>{{ 'nav.pdfTools' | t }}</span>
             </a>
             <a
               routerLink="/convert-image"
@@ -278,7 +286,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
               class="flex min-h-[44px] items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-[var(--fs-text-muted)] hover:bg-[var(--fs-surface-subtle)] hover:text-[var(--fs-text)] transition-colors"
             >
               <svg lucideRepeat [size]="15" aria-hidden="true"></svg>
-              <span>Convert Files</span>
+              <span>{{ 'nav.convertFiles' | t }}</span>
             </a>
             <a
               routerLink="/passport-photo-maker"
@@ -287,7 +295,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
               class="flex min-h-[44px] items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-[var(--fs-text-muted)] hover:bg-[var(--fs-surface-subtle)] hover:text-[var(--fs-text)] transition-colors"
             >
               <svg lucideUserCheck [size]="15" aria-hidden="true"></svg>
-              <span>Government Tools</span>
+              <span>{{ 'nav.governmentTools' | t }}</span>
             </a>
             <a
               routerLink="/smart-assistant"
@@ -296,7 +304,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
               class="flex min-h-[44px] items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-[var(--fs-text-muted)] hover:bg-[var(--fs-surface-subtle)] hover:text-[var(--fs-text)] transition-colors"
             >
               <svg lucideSparkles [size]="15" aria-hidden="true"></svg>
-              <span>Smart Assistant</span>
+              <span>{{ 'nav.smartAssistant' | t }}</span>
             </a>
             <div class="mt-1 border-t border-[var(--fs-border)] pt-1.5">
               <a
@@ -304,7 +312,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
                 (click)="mobileOpen.set(false)"
                 class="flex min-h-[44px] items-center justify-between rounded-[10px] px-3 py-2 text-[13.5px] font-semibold text-[var(--fs-primary)] hover:bg-[var(--fs-primary-muted)] transition-colors"
               >
-                <span>All Tools Directory</span>
+                <span>{{ 'nav.allToolsDirectory' | t }}</span>
                 <svg lucideArrowRight [size]="15" aria-hidden="true"></svg>
               </a>
             </div>
@@ -320,7 +328,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
         (click)="searchOpen.set(false)"
         role="dialog"
         aria-modal="true"
-        aria-label="Search FileZyro tools"
+        [attr.aria-label]="'nav.searchDialog' | t"
       >
         <div
           class="fs-popover w-full max-w-lg overflow-hidden animate-fs-pop"
@@ -332,8 +340,8 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
               #searchInputRef
               type="text"
               [(ngModel)]="searchQuery"
-              placeholder="Jump to tool (e.g. 20 KB, passport, merge PDF, resize cm)..."
-              aria-label="Search tools"
+              [placeholder]="'nav.searchPlaceholder' | t"
+              [attr.aria-label]="'nav.searchLabel' | t"
               autocomplete="off"
               enterkeyhint="search"
               class="h-8 w-full bg-transparent text-[16px] sm:text-[13.5px] text-[var(--fs-text)] placeholder:text-[var(--fs-text-subtle)] focus:outline-none"
@@ -344,7 +352,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
               type="button"
               (click)="searchOpen.set(false)"
               class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-[var(--fs-text-muted)] hover:bg-[var(--fs-surface-subtle)] hover:text-[var(--fs-text)] transition-colors cursor-pointer"
-              aria-label="Close search"
+              [attr.aria-label]="'nav.closeSearch' | t"
             >
               <svg lucideX [size]="16" aria-hidden="true"></svg>
             </button>
@@ -369,7 +377,7 @@ import { FsTooltipDirective } from '../shared/ui/tooltip.directive';
                 <span class="fs-tag shrink-0 capitalize !text-[var(--fs-text-muted)]">{{ tool.category }}</span>
               </button>
             } @empty {
-              <p class="p-6 text-center text-[13px] text-[var(--fs-text-muted)]">No matching tools found.</p>
+              <p class="p-6 text-center text-[13px] text-[var(--fs-text-muted)]">{{ 'nav.noMatch' | t }}</p>
             }
           </div>
         </div>
@@ -405,6 +413,7 @@ export class NavbarComponent {
 
   readonly themeService = inject(ThemeService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
   private readonly searchInputRef = viewChild<ElementRef<HTMLInputElement>>('searchInputRef');
 
   readonly mobileOpen = signal<boolean>(false);
@@ -484,8 +493,13 @@ export class NavbarComponent {
     this.activeMegaMenu.update((cur) => (cur === cat ? null : cat));
   }
 
+  /** Translated category name for the menu. */
+  catLabel(cat: ToolCategory): string {
+    return this.i18n.t(('cat.' + cat) as TranslationKey);
+  }
+
   categoryLabel(cat: ToolCategory): string {
-    return this.navCategories.find((c) => c.key === cat)?.label ?? 'Tools';
+    return this.navCategories.some((c) => c.key === cat) ? this.catLabel(cat) : 'Tools';
   }
 
   openSearch(): void {

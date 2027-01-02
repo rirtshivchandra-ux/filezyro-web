@@ -4,14 +4,16 @@ import { BrandConfigService } from '../../core/services/brand-config.service';
 import { ToastService } from '../../core/services/toast.service';
 import { LucideCheck, LucideCopy } from '../icons/lucide-icons';
 import { normalizeSeoPath } from '../../core/services/seo.config';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 /** Shares the link to this page, never a visitor's file. */
 @Component({
   selector: 'app-share-bar',
   standalone: true,
-  imports: [LucideCopy, LucideCheck],
+  imports: [LucideCopy, LucideCheck, TranslatePipe],
   template: `
-    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Share this tool">
+    <div class="flex flex-wrap items-center gap-2" role="group" [attr.aria-label]="'tool.share' | t">
       <a
         [href]="whatsAppHref()"
         target="_blank"
@@ -21,15 +23,15 @@ import { normalizeSeoPath } from '../../core/services/seo.config';
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
         </svg>
-        <span>Share on WhatsApp</span>
+        <span>{{ 'tool.shareWhatsApp' | t }}</span>
       </a>
       <button type="button" (click)="copy()" class="fs-btn fs-btn-secondary min-h-[40px] sm:min-h-[32px] sm:fs-btn-sm cursor-pointer">
         @if (copied()) {
           <svg lucideCheck [size]="14" aria-hidden="true"></svg>
-          <span>Link copied</span>
+          <span>{{ 'tool.linkCopied' | t }}</span>
         } @else {
           <svg lucideCopy [size]="14" aria-hidden="true"></svg>
-          <span>Copy page link</span>
+          <span>{{ 'tool.copyLink' | t }}</span>
         }
       </button>
     </div>
@@ -39,6 +41,7 @@ export class ShareBarComponent {
   private readonly router = inject(Router);
   private readonly brand = inject(BrandConfigService);
   private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
 
   /** Name shown in the WhatsApp message. */
   readonly title = input.required<string>();
@@ -49,7 +52,7 @@ export class ShareBarComponent {
   }
 
   whatsAppHref(): string {
-    const text = `${this.title()} - free on ${this.brand.brandName}\n${this.pageUrl()}`;
+    const text = `${this.i18n.t('tool.whatsAppText', { title: this.title(), brand: this.brand.brandName })}\n${this.pageUrl()}`;
     return 'https://wa.me/?text=' + encodeURIComponent(text);
   }
 
@@ -73,7 +76,7 @@ export class ShareBarComponent {
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 2000);
     } catch {
-      this.toast.show('warning', 'Could not copy automatically', `Copy this link by hand: ${url}`, 8000);
+      this.toast.show('warning', this.i18n.t('tool.copyFailed'), this.i18n.t('tool.copyFailedDetail', { url }), 8000);
     }
   }
 }

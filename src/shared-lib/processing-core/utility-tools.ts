@@ -171,7 +171,12 @@ export function parseIsoDate(value: string): CalendarDate | null {
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-export type DmyParseResult = { date: CalendarDate } | { error: string };
+/** Machine-readable reason, so a screen can show the message in the visitor's language. */
+export type DmyErrorCode = 'empty' | 'format' | 'month' | 'year' | 'leap' | 'day';
+
+export type DmyParseResult =
+  | { date: CalendarDate }
+  | { error: string; code: DmyErrorCode; params?: { day?: number; month?: number; year?: number; max?: number } };
 
 /**
  * Parses a date typed the way Indian forms write it: day, month, year (DD/MM/YYYY). Accepts "/", "-" or "."
@@ -180,21 +185,23 @@ export type DmyParseResult = { date: CalendarDate } | { error: string };
  */
 export function parseDmyDate(value: string): DmyParseResult {
   const text = value.trim();
-  if (!text) return { error: 'Enter a date as DD/MM/YYYY, for example 15/08/1995.' };
+  if (!text) return { error: 'Enter a date as DD/MM/YYYY, for example 15/08/1995.', code: 'empty' };
   const m = /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/.exec(text);
-  if (!m) return { error: 'Enter the date as DD/MM/YYYY, for example 15/08/1995.' };
+  if (!m) return { error: 'Enter the date as DD/MM/YYYY, for example 15/08/1995.', code: 'format' };
   const day = Number(m[1]);
   const month = Number(m[2]);
   const year = Number(m[3]);
-  if (month < 1 || month > 12) return { error: `The month must be between 1 and 12, but you entered ${month}.` };
-  if (year < 1000) return { error: 'Enter a four-digit year of 1000 or later.' };
+  if (month < 1 || month > 12) return { error: `The month must be between 1 and 12, but you entered ${month}.`, code: 'month', params: { month } };
+  if (year < 1000) return { error: 'Enter a four-digit year of 1000 or later.', code: 'year' };
   const max = daysInMonth(year, month);
   if (day < 1 || day > max) {
+    const leap = month === 2 && day === 29;
     return {
-      error:
-        month === 2 && day === 29
-          ? `There is no 29 February in ${year}, because it is not a leap year.`
-          : `${MONTH_NAMES[month - 1]} ${year} has ${max} days, so ${day} is not a valid day.`,
+      error: leap
+        ? `There is no 29 February in ${year}, because it is not a leap year.`
+        : `${MONTH_NAMES[month - 1]} ${year} has ${max} days, so ${day} is not a valid day.`,
+      code: leap ? 'leap' : 'day',
+      params: { day, month, year, max },
     };
   }
   return { date: { year, month, day } };
