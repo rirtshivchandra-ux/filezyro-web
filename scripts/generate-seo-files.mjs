@@ -8,10 +8,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { buildSitemapEntries, renderSitemap, SITE_URL } from './sitemap-entries.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(rootDir, 'public');
-const siteUrl = 'https://filezyro.com';
+const siteUrl = SITE_URL;
 
 const { TOOL_CATALOG, SITE_PAGES, SITE_PAGES_UPDATED, EXAM_LANDING_PAGES } = await import(pathToFileURL(path.join(rootDir, '.shared-build', 'processing-core', 'index.js')).href);
 
@@ -27,23 +28,9 @@ for (const slug of slugs) {
 }
 
 // ── sitemap.xml ───────────────────────────────────────────────────────────
-// lastmod is only written where it is true: the legal/info pages carry a revision date. Tool pages omit it
-// rather than claim "modified today" on every build, which search engines learn to ignore.
-const entries = [
-  { loc: `${siteUrl}/`, priority: '1.0' },
-  { loc: `${siteUrl}/all-tools`, priority: '0.9' },
-  // Preset shortcuts (canonicalRoute) canonicalise to another page, so only that page is listed.
-  ...TOOL_CATALOG.filter((t) => !t.canonicalRoute).map((t) => ({ loc: `${siteUrl}${t.route}`, priority: t.popular ? '0.9' : '0.8' })),
-  ...EXAM_LANDING_PAGES.map((p) => ({ loc: `${siteUrl}${p.route}`, priority: '0.7' })),
-  ...SITE_PAGES.map((p) => ({ loc: `${siteUrl}${p.route}`, priority: p.priority, lastmod: SITE_PAGES_UPDATED })),
-];
-if (new Set(entries.map((e) => e.loc)).size !== entries.length) throw new Error('Duplicate URL in sitemap entries.');
-const sitemap =
-  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  entries
-    .map((e) => `  <url><loc>${e.loc}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ''}<priority>${e.priority}</priority></url>`)
-    .join('\n') +
-  '\n</urlset>\n';
+// Which URLs are listed lives in sitemap-entries.mjs, shared with scripts/sitemap.test.mjs.
+const entries = buildSitemapEntries({ TOOL_CATALOG, SITE_PAGES, SITE_PAGES_UPDATED, EXAM_LANDING_PAGES });
+const sitemap = renderSitemap(entries);
 writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemap, 'utf8');
 
 // ── robots.txt ────────────────────────────────────────────────────────────
