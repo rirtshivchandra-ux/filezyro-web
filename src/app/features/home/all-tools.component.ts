@@ -26,6 +26,7 @@ import { SeoService } from '../../core/services/seo.service';
             type="text"
             [(ngModel)]="query"
             placeholder="Filter tools..."
+            aria-label="Filter tools"
             class="fs-input !pl-9"
           />
         </div>

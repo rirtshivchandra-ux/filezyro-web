@@ -54,20 +54,20 @@ import {
         @if (mode() === 'crop') {
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="fs-label">Left (px)</label>
-              <input type="number" min="0" [ngModel]="cropLeft()" (ngModelChange)="cropLeft.set(+$event)" class="fs-input tabular-nums" />
+              <label class="fs-label" for="crop-left">Left (px)</label>
+              <input id="crop-left" type="number" min="0" [ngModel]="cropLeft()" (ngModelChange)="cropLeft.set(+$event)" class="fs-input tabular-nums" />
             </div>
             <div>
-              <label class="fs-label">Top (px)</label>
-              <input type="number" min="0" [ngModel]="cropTop()" (ngModelChange)="cropTop.set(+$event)" class="fs-input tabular-nums" />
+              <label class="fs-label" for="crop-top">Top (px)</label>
+              <input id="crop-top" type="number" min="0" [ngModel]="cropTop()" (ngModelChange)="cropTop.set(+$event)" class="fs-input tabular-nums" />
             </div>
             <div>
-              <label class="fs-label">Width (px)</label>
-              <input type="number" min="1" [ngModel]="cropWidth()" (ngModelChange)="cropWidth.set(+$event)" class="fs-input tabular-nums" />
+              <label class="fs-label" for="crop-width">Width (px)</label>
+              <input id="crop-width" type="number" min="1" [ngModel]="cropWidth()" (ngModelChange)="cropWidth.set(+$event)" class="fs-input tabular-nums" />
             </div>
             <div>
-              <label class="fs-label">Height (px)</label>
-              <input type="number" min="1" [ngModel]="cropHeight()" (ngModelChange)="cropHeight.set(+$event)" class="fs-input tabular-nums" />
+              <label class="fs-label" for="crop-height">Height (px)</label>
+              <input id="crop-height" type="number" min="1" [ngModel]="cropHeight()" (ngModelChange)="cropHeight.set(+$event)" class="fs-input tabular-nums" />
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">

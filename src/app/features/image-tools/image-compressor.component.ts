@@ -117,6 +117,7 @@ import { downloadEntriesAsZip } from '../../shared/utils/zip-download';
                 type="number"
                 step="any"
                 placeholder="Width"
+                aria-label="Output width"
                 [ngModel]="optWidth()"
                 (ngModelChange)="optWidth.set($event ? +$event : null)"
                 class="fs-input !h-8 !text-[12px] tabular-nums"
@@ -125,11 +126,13 @@ import { downloadEntriesAsZip } from '../../shared/utils/zip-download';
                 type="number"
                 step="any"
                 placeholder="Height"
+                aria-label="Output height"
                 [ngModel]="optHeight()"
                 (ngModelChange)="optHeight.set($event ? +$event : null)"
                 class="fs-input !h-8 !text-[12px] tabular-nums"
               />
               <select
+                aria-label="Unit for width and height"
                 [ngModel]="unit()"
                 (ngModelChange)="unit.set($event)"
                 class="fs-select !h-8 !text-[12px]"
@@ -144,6 +147,7 @@ import { downloadEntriesAsZip } from '../../shared/utils/zip-download';
               <input
                 type="number"
                 placeholder="DPI (e.g. 300)"
+                aria-label="Output DPI"
                 [ngModel]="dpi()"
                 (ngModelChange)="dpi.set($event ? +$event : null)"
                 class="fs-input !h-8 !text-[12px] tabular-nums"
